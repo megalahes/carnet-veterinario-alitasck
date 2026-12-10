@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carnet veterinario AlitasCk</title>
-<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle, y un inventario público de alimentos del refugio muestra para cuántos días alcanza cada uno. Un mapa de Manta ubica a los rescatistas independientes por barrio. Estilo de carnet de vacunación en verde azulado, durazno y coral.">
+<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle, y un inventario público de alimentos del refugio muestra para cuántos días alcanza cada uno. Un mapa de Manta ubica a los rescatistas independientes por barrio. Estilo de carnet de vacunación en tonos pastel: beige, crema, verde salvia y durazno.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -15,7 +15,7 @@
    COLOUR white ground, deep teal band, peach card, coral for what is due
    TYPE Baloo 2 + Nunito Sans
    LAYOUT teal band with tabs; carnet left, stamps right, chart + vaccines below; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1819);--ink:light-dark(#15211f,#ecf3f2);--mute:light-dark(#5a6b69,#9fb3b1);--teal:light-dark(#0d5c63,#5fc4ca);--band:light-dark(#0d5c63,#0a3f44);--peach:light-dark(#ffe6d6,#3a2820);--coral:light-dark(#e8471f,#ff7d5c);--line:light-dark(#dfe7e6,#25393a);--soft:light-dark(#f2f7f6,#152325);--ok:light-dark(#1d7a4a,#6fd49c)}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#1e1914);--ink:light-dark(#3d3027,#f3ebe0);--mute:light-dark(#7a6a5c,#bfae9c);--teal:light-dark(#5e8c78,#a9d3bf);--band:light-dark(#efe2cf,#2b231b);--bandink:light-dark(#3d3027,#f3ebe0);--peach:light-dark(#fbe3d3,#3a2c22);--coral:light-dark(#d9785a,#f0a487);--line:light-dark(#eadccb,#3a3027);--soft:light-dark(#f6ecdf,#261f19);--ok:light-dark(#4f8a5e,#9fd3ad)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -26,10 +26,10 @@ h2{font-size:24px}
 h3{font-size:19px}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--band);color:#fff;padding-bottom:0}
-header p{margin:6px 0 18px;color:#d5eeee;max-width:60ch}
+header{background:var(--band);color:var(--bandink);padding-bottom:0}
+header p{margin:6px 0 18px;color:var(--mute);max-width:60ch}
 nav{display:flex;flex-wrap:wrap;gap:6px}
-nav a{color:#e6f6f6;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:14px 14px 0 0;min-height:44px}
+nav a{color:var(--bandink);text-decoration:none;font-weight:800;padding:12px 18px;border-radius:14px 14px 0 0;min-height:44px}
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .grid{display:grid;gap:20px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
@@ -105,7 +105,7 @@ input,select,textarea{font:16px "Nunito Sans",sans-serif;padding:10px 12px;borde
 .dot{width:14px;height:14px;border-radius:50%;margin-top:6px}
 .leaflet-popup-content{font:14px/1.4 "Nunito Sans",sans-serif;color:#15211f}
 @media(max-width:760px){.mapgrid{grid-template-columns:minmax(0,1fr)}.reslist{max-height:none}}
-.qrbtn{color:#fff;border-color:#9fdcdf;margin-left:auto;align-self:center}
+.qrbtn{color:var(--bandink);border-color:var(--teal);background:var(--bg);margin-left:auto;align-self:center}
 .qrov{position:fixed;inset:0;background:rgba(8,20,21,.82);display:grid;place-items:center;z-index:2000;padding:16px}
 .qrov[hidden]{display:none}
 .qrbox{background:#fff;color:#15211f;border-radius:24px;padding:28px;text-align:center;max-width:min(92vw,520px)}
@@ -124,7 +124,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px
 <h1>Carnet digital AlitasCk</h1>
 <p>El dueño ve la próxima consulta, la próxima vacuna, el peso y todo lo que registra el médico. Alison lo responde y lo recuerda por WhatsApp.</p>
 <nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a><a href="#mapa">Mapa de rescatistas</a><button type="button" id="btnQR" class="qrbtn">QR para compartir</button></nav>
-<p id="live" style="margin:10px 0 0;font-size:13px;color:#d5eeee">Modo demo (sin conexión a Supabase)</p>
+<p id="live" style="margin:10px 0 0;font-size:13px;color:var(--teal);font-weight:700">Modo demo (sin conexión a Supabase)</p>
 </div></header>
 <main class="band"><div class="wrap" id="view"></div>
 <p class="wrap sample">Prototipo con mascotas, dueños y refugios de ejemplo; los cambios se guardan solo en este navegador. Acceso de prueba: 0991234567 o 0987654321, código 1234.</p></main>
@@ -575,7 +575,7 @@ async function sync(){if(!sb)return;
 sync();
 let qrHecho=false;
 $('#btnQR').addEventListener('click',()=>{const ov=$('#qrov');ov.hidden=false;
-  if(!qrHecho){if(typeof QRCode!=='undefined'){new QRCode($('#qrcode'),{text:'https://megalahes.github.io/carnet-veterinario-alitasck/',width:512,height:512,colorDark:'#0d5c63',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});qrHecho=true}else $('#qrcode').textContent='No se pudo generar el QR; usa el enlace de abajo.'}
+  if(!qrHecho){if(typeof QRCode!=='undefined'){new QRCode($('#qrcode'),{text:'https://megalahes.github.io/carnet-veterinario-alitasck/',width:512,height:512,colorDark:'#3d3027',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});qrHecho=true}else $('#qrcode').textContent='No se pudo generar el QR; usa el enlace de abajo.'}
   $('#qrClose').focus()});
 $('#qrClose').addEventListener('click',()=>{$('#qrov').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#qrov').hidden=true});
