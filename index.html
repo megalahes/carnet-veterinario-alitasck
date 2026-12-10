@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carnet veterinario AlitasCk</title>
-<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle, y un inventario público de alimentos del refugio muestra para cuántos días alcanza cada uno. Un mapa de Manta ubica a los rescatistas independientes por barrio. Estilo de carnet de vacunación en tonos pastel: beige, crema, verde salvia y durazno.">
+<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle, y un inventario público de alimentos del refugio muestra para cuántos días alcanza cada uno. Un mapa de Manta ubica a los rescatistas independientes por barrio, y una galería reúne videos de animales rescatados y adoptados. Estilo de carnet de vacunación en tonos pastel: beige, crema, verde salvia y durazno.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -112,6 +112,9 @@ input,select,textarea{font:16px "Nunito Sans",sans-serif;padding:10px 12px;borde
 .qrbox .mute{color:#5a6b69}
 #qrcode{display:grid;place-items:center;padding:14px;background:#fff}
 #qrcode img,#qrcode canvas{width:min(70vw,380px)!important;height:auto!important}
+.vid{display:block;width:100%;aspect-ratio:16/10;background:#efe6da;object-fit:cover}
+.poster{display:grid;place-items:center;align-content:center;gap:6px;color:var(--mute);font-size:14px}
+.poster svg{width:150px;height:120px}
 details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px;display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -123,7 +126,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px
 <header class="band"><div class="wrap">
 <h1>Carnet digital AlitasCk</h1>
 <p>El dueño ve la próxima consulta, la próxima vacuna, el peso y todo lo que registra el médico. Alison lo responde y lo recuerda por WhatsApp.</p>
-<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a><a href="#mapa">Mapa de rescatistas</a><button type="button" id="btnQR" class="qrbtn">QR para compartir</button></nav>
+<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a><a href="#mapa">Mapa de rescatistas</a><a href="#videos">Videos</a><button type="button" id="btnQR" class="qrbtn">QR para compartir</button></nav>
 <p id="live" style="margin:10px 0 0;font-size:13px;color:var(--teal);font-weight:700">Modo demo (sin conexión a Supabase)</p>
 </div></header>
 <main class="band"><div class="wrap" id="view"></div>
@@ -247,6 +250,12 @@ if(!S.rescatistas)S.rescatistas=[
   {id:'q7',nombre:'Amigos del Malecón',zona:'Centro de Manta',lat:-0.948,lng:-80.732,esp:['perros','gatos'],hogar:0,actual:8,necesita:'Comida para el comedor callejero',estado:'por verificar'}
 ];
 {const q6=S.rescatistas.find(r=>r.id==='q6');if(q6&&q6.nombre==='Refugio zoológico AlitasCk')Object.assign(q6,{nombre:'Refugio de fauna silvestre AlitasCk',zona:'Manantiales',lat:null,lng:null,esp:['fauna','aves'],hogar:0,actual:0,necesita:'Terreno, recintos y aliados para construirlo',estado:'proyecto'})}
+if(!S.videos)S.videos=[
+  {id:'v1',animal:'Luna',especie:'perro',tipo:'adoptado',historia:'Rescatada en Tarqui con sarna. Hoy vive con una familia en Barbasquillo.',quien:'Patitas del Puerto',url:'',f:addD(-5),estado:'ejemplo'},
+  {id:'v2',animal:'Pico',especie:'ave',tipo:'rescatado',historia:'Loro con un ala lastimada, en recuperación. Ya vuela distancias cortas.',quien:'Alas de Manta',url:'',f:addD(-2),estado:'ejemplo'},
+  {id:'v3',animal:'Mishu y sus hermanos',especie:'gato',tipo:'rescatado',historia:'Cinco gatitos encontrados en el mercado de Montecristi. Buscan hogar.',quien:'Casa Gatuna',url:'',f:addD(-1),estado:'ejemplo'}
+];
+let filVid='todos';
 const ESP={perros:['Perros','#e8471f'],gatos:['Gatos','#7a4fd0'],aves:['Aves','#e0a128'],fauna:['Fauna silvestre','#1d7a4a']};
 let filEsp='todos',mapa=null,capa=null,punto=null;
 const diasStock=i=>i.diario?i.cant/i.diario:99;
@@ -474,12 +483,41 @@ function initMapa(){
   setTimeout(()=>mapa&&mapa.invalidateSize(),50);
 }
 
+/* ---------- VIDEOS ---------- */
+function vVideos(){
+  const V=S.videos.filter(v=>filVid==='todos'||v.tipo===filVid).slice().sort((a,b)=>a.f<b.f?1:-1);
+  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Videos de rescatados y adoptados</h2><div class="row">${[['todos','Todos'],['rescatado','Rescatados'],['adoptado','Adoptados']].map(([k,v])=>`<button class="chip" data-vid="${k}" aria-pressed="${k===filVid}">${v}</button>`).join('')}</div></div>
+  <p class="mute" style="margin:0 0 18px">Historias reales de la comunidad: cómo llegaron y cómo están hoy. Los videos se guardan en Supabase Storage y el equipo los revisa.</p>
+  <div class="refs">${V.map(v=>`<article class="panel ref" style="padding:0;overflow:hidden">${v.url?`<video class="vid" controls preload="metadata" playsinline src="${esc(v.url)}"></video>`:`<div class="vid poster">${petSvg(v.especie)}<span>Video de ejemplo</span></div>`}
+    <div style="padding:16px;display:grid;gap:6px"><div class="row" style="justify-content:space-between"><h3>${esc(v.animal)}</h3><span class="tag ${v.tipo==='adoptado'?'ok':''}">${v.tipo==='adoptado'?'Adoptado':'Rescatado'}</span></div>
+    <p style="margin:0">${esc(v.historia)}</p><p class="mute" style="margin:0;font-size:14px">${esc(v.quien)} · ${fmtL(v.f)}${v.estado==='por revisar'?' · por revisar':''}</p></div></article>`).join('')||'<p>Aún no hay videos en esta categoría.</p>'}</div>
+  <form class="panel" id="fVid" style="margin-top:20px;max-width:760px"><h3>Sube un video</h3>
+  <label>Video (MP4, WebM o MOV, hasta 50 MB)<input type="file" id="vFile" accept="video/mp4,video/webm,video/quicktime" required></label>
+  <div class="two"><label>Nombre del animal<input id="vAni" required></label><label>Especie<select id="vEsp"><option value="perro">Perro</option><option value="gato">Gato</option><option value="ave">Ave o fauna silvestre</option></select></label></div>
+  <div class="two"><label>Es un<select id="vTipo"><option value="rescatado">Rescatado</option><option value="adoptado">Adoptado</option></select></label><label>Tu nombre o el de tu refugio<input id="vQuien" placeholder="Anónimo"></label></div>
+  <label>Su historia, en una o dos líneas<input id="vHist" required maxlength="220"></label>
+  <button class="main" type="submit" id="vBtn">Subir video</button><p class="mute" id="vEstado" style="margin:0">Sube solo videos tuyos o con permiso. No muestres datos personales ni direcciones.</p></form>`;
+}
+async function subirVideo(){
+  const file=$('#vFile').files[0];if(!file)return;
+  if(file.size>50*1024*1024){toast('El video pesa más de 50 MB.');return}
+  if(!sb){toast('Sin conexión a Supabase: no se puede subir el video.');return}
+  const btn=$('#vBtn'),est=$('#vEstado');btn.disabled=true;est.textContent='Subiendo video…';
+  const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const path=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const{error}=await sb.storage.from('videos').upload(path,file,{contentType:file.type,upsert:false});
+  if(error){btn.disabled=false;est.textContent='No se pudo subir: '+error.message;return}
+  const url=sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
+  const d={id:'v'+Date.now(),animal:$('#vAni').value.trim(),especie:$('#vEsp').value,tipo:$('#vTipo').value,historia:$('#vHist').value.trim(),quien:$('#vQuien').value.trim()||'Anónimo',url,f:iso(HOY),estado:'por revisar'};
+  S.videos.push(d);subir('video',d);save();render();toast('Video publicado. Gracias por compartir su historia.');
+}
+
 /* ---------- RUTA Y EVENTOS ---------- */
 function render(){
   if(mapa){mapa.remove();mapa=null}
-  const r=['cliente','medico','alison','donar','fondo','stock','mapa'].includes(location.hash.slice(1))?location.hash.slice(1):'cliente';
+  const r=['cliente','medico','alison','donar','fondo','stock','mapa','videos'].includes(location.hash.slice(1))?location.hash.slice(1):'cliente';
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#view').innerHTML=r==='cliente'?vCliente():r==='medico'?vMedico():r==='donar'?vDonar():r==='fondo'?vFondo():r==='stock'?vStock():r==='mapa'?vMapa():vAlison();
+  $('#view').innerHTML=r==='cliente'?vCliente():r==='medico'?vMedico():r==='donar'?vDonar():r==='fondo'?vFondo():r==='stock'?vStock():r==='mapa'?vMapa():r==='videos'?vVideos():vAlison();
   if(r==='mapa')initMapa();
   if(ro)ro.disconnect();const s=$('#peso');if(s){ro=new ResizeObserver(drawPeso);ro.observe(s)}
   const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;
@@ -497,6 +535,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.fil){filtro=b.dataset.fil;render()}
   else if(b.dataset.lib){libro=b.dataset.lib;render()}
   else if(b.dataset.esp){filEsp=b.dataset.esp;render()}
+  else if(b.dataset.vid){filVid=b.dataset.vid;render()}
   else if(b.dataset.verMapa){const r=S.rescatistas.find(x=>x.id===b.dataset.verMapa);if(r&&mapa){mapa.setView([r.lat,r.lng],15);capa.eachLayer(l=>{const p=l.getLatLng&&l.getLatLng();if(p&&p.lat===r.lat&&p.lng===r.lng&&l.getPopup())l.openPopup()});$('#mapa').scrollIntoView({behavior:'smooth',block:'center'})}}
   else if(b.dataset.llevo){$('#lItem').value=b.dataset.llevo;$('#fLlevo').scrollIntoView({behavior:'smooth',block:'start'});$('#lCant').focus({preventScroll:true})}
   else if(b.dataset.rec){const m=S.stock.movs.find(x=>x.id===b.dataset.rec),it=m&&S.stock.items.find(i=>i.id===m.item);if(m&&it){m.estado='recibido';it.cant+=m.cant;m.quien=m.quien.replace(' (por entregar)','');save();render();toast(`Recibido: ${it.nombre} subió a ${qty(it.cant,it.u)}.`)}}
@@ -527,6 +566,7 @@ document.addEventListener('submit',e=>{
     S.outbox.push({tel,txt:`Hola ${val('nD').split(' ')[0]}, creamos el carnet de ${val('nN')}. Entra con tu número; tu código es 1234.`,t:Date.now()});
     save();render();toast('Carnet creado.')}
   else if(f.id==='fAsk'){preguntar(val('qIn'))}
+  else if(f.id==='fVid'){subirVideo()}
   else if(f.id==='fDon'){const r=S.refugios.find(x=>x.id===val('dRef'));if(!r)return;const tipo=val('dTipo'),m=val('dMonto'),num=parseFloat(m.replace(',','.'));
     if(tipo==='dinero'&&!(num>0)){toast('Escribe el monto en dólares.');return}
     const nom=val('dNom'),tel=val('dTel').replace(/\D/g,'');
@@ -563,7 +603,7 @@ let sb=null;try{if(window.supabase&&SB_URL.startsWith('https'))sb=window.supabas
 const vistos=new Set();
 function aplicar(row){if(vistos.has(row.id))return;vistos.add(row.id);const d=row.datos||{};
   const add=(arr,first)=>{if(!arr.some(x=>x.id===d.id))first?arr.unshift(d):arr.push(d)};
-  if(row.tipo==='fondo')add(S.fondo.movs);else if(row.tipo==='rescatista')add(S.rescatistas);else if(row.tipo==='stock')add(S.stock.movs);else if(row.tipo==='donacion')add(S.donaciones);else if(row.tipo==='caso')add(S.fondo.casos,1)}
+  if(row.tipo==='fondo')add(S.fondo.movs);else if(row.tipo==='rescatista')add(S.rescatistas);else if(row.tipo==='stock')add(S.stock.movs);else if(row.tipo==='donacion')add(S.donaciones);else if(row.tipo==='caso')add(S.fondo.casos,1);else if(row.tipo==='video')add(S.videos)}
 function subir(tipo,datos){if(sb)sb.from('registros').insert({tipo,datos}).then(({error})=>{if(error)toast('No se pudo guardar en Supabase: '+error.message)})}
 window.__subir=subir;
 function rerenderSeguro(){const a=document.activeElement;if(a&&a.closest&&a.closest('form'))return;render()}
