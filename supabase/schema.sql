@@ -181,6 +181,29 @@ create policy "movimientos publicos" on stock_movimientos for select using (true
 create policy "ofrecer alimento" on stock_movimientos for insert
   with check (tipo = 'entrada' and estado = 'por recibir');
 
+-- Mapa de rescatistas independientes (ubicación aproximada por barrio, nunca la casa).
+create table if not exists rescatistas (
+  id            uuid primary key default gen_random_uuid(),
+  nombre        text not null,
+  zona          text not null,
+  lat           numeric(6,3) not null,   -- 3 decimales ≈ 100 m: punto del barrio
+  lng           numeric(6,3) not null,
+  especialidad  text[] not null default '{}' ,  -- perros, gatos, aves, fauna
+  animales_ahora int default 0,
+  cupos_hogar   int default 0,
+  necesita      text,
+  estado        text default 'por verificar' check (estado in ('por verificar','verificado','pausado')),
+  creado        timestamptz default now()
+);
+create table if not exists rescatistas_contacto (  -- privado: Alison conecta a la gente
+  rescatista_id uuid primary key references rescatistas(id) on delete cascade,
+  telefono      text not null
+);
+alter table rescatistas          enable row level security;
+alter table rescatistas_contacto enable row level security;
+create policy "mapa publico" on rescatistas for select using (estado <> 'pausado');
+create policy "registrarse" on rescatistas for insert with check (estado = 'por verificar');
+
 -- Lo recaudado del mes cuenta solo lo confirmado con comprobante.
 create or replace view refugios_publicos as
 select r.*,
