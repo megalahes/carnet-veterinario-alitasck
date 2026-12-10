@@ -128,6 +128,59 @@ create policy "casos publicos" on casos_calle for select using (true);
 create policy "reportar caso" on casos_calle for insert with check (estado = 'abierto');
 -- fondo_contactos sin políticas: nadie del público lo lee. Salidas y verificaciones las hace el equipo (service role).
 
+-- Stock público de alimentos del refugio zoológico.
+create table if not exists stock_items (
+  id            uuid primary key default gen_random_uuid(),
+  nombre        text not null,
+  para_animales text,
+  unidad        text not null default 'kg',
+  cantidad      numeric(10,2) not null default 0,
+  consumo_dia   numeric(10,3) not null default 0,
+  actualizado   timestamptz default now()
+);
+
+create table if not exists stock_movimientos (
+  id              uuid primary key default gen_random_uuid(),
+  item_id         uuid not null references stock_items(id),
+  fecha           date not null default current_date,
+  tipo            text not null check (tipo in ('entrada','salida')),
+  cantidad        numeric(10,2) not null check (cantidad > 0),
+  detalle         text,                          -- "Donación de Ana P.", "Consumo del día", "Comprado con el fondo"
+  fondo_mov_id    uuid references fondo_movimientos(id),  -- si se compró con el fondo, enlaza al gasto público
+  estado          text default 'por recibir' check (estado in ('por recibir','recibido','cancelado')),
+  creado          timestamptz default now()
+);
+
+-- Al marcar "recibido" (o registrar un consumo) se actualiza la cantidad.
+create or replace function aplicar_mov_stock() returns trigger language plpgsql as $$
+begin
+  if new.estado = 'recibido' and (tg_op = 'INSERT' or old.estado is distinct from 'recibido') then
+    update stock_items
+       set cantidad = greatest(0, cantidad + case when new.tipo = 'entrada' then new.cantidad else -new.cantidad end),
+           actualizado = now()
+     where id = new.item_id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_stock on stock_movimientos;
+create trigger trg_stock after insert or update of estado on stock_movimientos
+  for each row execute function aplicar_mov_stock();
+
+create or replace view stock_publico as
+select id, nombre, para_animales, unidad, cantidad, consumo_dia,
+       case when consumo_dia > 0 then floor(cantidad / consumo_dia) end as dias_que_alcanza,
+       case when consumo_dia = 0 then 'bien'
+            when cantidad / consumo_dia < 3 then 'crítico'
+            when cantidad / consumo_dia < 7 then 'bajo' else 'bien' end as nivel
+from stock_items;
+
+alter table stock_items       enable row level security;
+alter table stock_movimientos enable row level security;
+create policy "stock publico" on stock_items for select using (true);
+create policy "movimientos publicos" on stock_movimientos for select using (true);
+create policy "ofrecer alimento" on stock_movimientos for insert
+  with check (tipo = 'entrada' and estado = 'por recibir');
+
 -- Lo recaudado del mes cuenta solo lo confirmado con comprobante.
 create or replace view refugios_publicos as
 select r.*,
