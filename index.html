@@ -124,10 +124,12 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px
 <h1>Carnet digital AlitasCk</h1>
 <p>El dueño ve la próxima consulta, la próxima vacuna, el peso y todo lo que registra el médico. Alison lo responde y lo recuerda por WhatsApp.</p>
 <nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a><a href="#mapa">Mapa de rescatistas</a><button type="button" id="btnQR" class="qrbtn">QR para compartir</button></nav>
+<p id="live" style="margin:10px 0 0;font-size:13px;color:#d5eeee">Modo demo (sin conexión a Supabase)</p>
 </div></header>
 <main class="band"><div class="wrap" id="view"></div>
 <p class="wrap sample">Prototipo con mascotas, dueños y refugios de ejemplo; los cambios se guardan solo en este navegador. Acceso de prueba: 0991234567 o 0987654321, código 1234.</p></main>
 <div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
 <div id="qrov" class="qrov" hidden><div class="qrbox"><h2>Escanea y entra</h2><div id="qrcode"></div><p style="margin:12px 0 4px;font-weight:800;word-break:break-all">megalahes.github.io/carnet-veterinario-alitasck</p><p class="mute" style="margin:0 0 14px">Carnet de mascotas, donaciones, fondo público, stock y mapa de rescatistas</p><button class="main" id="qrClose" type="button">Cerrar</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -528,19 +530,19 @@ document.addEventListener('submit',e=>{
   else if(f.id==='fDon'){const r=S.refugios.find(x=>x.id===val('dRef'));if(!r)return;const tipo=val('dTipo'),m=val('dMonto'),num=parseFloat(m.replace(',','.'));
     if(tipo==='dinero'&&!(num>0)){toast('Escribe el monto en dólares.');return}
     const nom=val('dNom'),tel=val('dTel').replace(/\D/g,'');
-    S.donaciones.push({ref:r.id,quien:nom,tipo,monto:tipo==='dinero'?num:0,detalle:tipo==='dinero'?'':m,estado:'por confirmar',t:Date.now()});
+    S.donaciones.push({id:'d'+Date.now(),ref:r.id,quien:nom,tipo,monto:tipo==='dinero'?num:0,detalle:tipo==='dinero'?'':m,estado:'por confirmar',t:Date.now()});
     const txt=tipo==='dinero'?`Gracias ${nom.split(' ')[0]}. Te paso la cuenta verificada de ${r.nombre} para tus $${num}. Cuando transfieras, mándame el comprobante.`:`Gracias ${nom.split(' ')[0]}. Puedes dejar "${m}" para ${r.nombre} en AlitasCk, Los Bajos de Montecristi. ¿Qué día pasas?`;
-    S.outbox.push({tel,nombre:nom,txt,t:Date.now()});save();render();toast(`Alison le escribió a ${nom} por WhatsApp.`)}
+    S.outbox.push({tel,nombre:nom,txt,t:Date.now()});subir('donacion',S.donaciones[S.donaciones.length-1]);save();render();toast(`Alison le escribió a ${nom} por WhatsApp.`)}
   else if(f.id==='fFon'){const n=parseFloat(val('fMonto').replace(',','.'));if(!(n>0)){toast('Escribe el monto en dólares.');return}
     const nom=$('#fAnon').checked||!val('fNom')?'Anónimo':val('fNom'),tel=val('fTel').replace(/\D/g,''),d=val('fDest');
     S.fondo.movs.push({id:'f'+Date.now(),f:iso(HOY),tipo:'entrada',quien:nom,concepto:d==='general'?'Donación al fondo general':'Donación para '+destNom(d),destino:d,monto:n,estado:'por verificar'});
     S.outbox.push({tel,nombre:nom,txt:`Gracias por apoyar el fondo con ${money(n)}. Te paso la cuenta del fondo; mándame el comprobante y tu donación aparece verificada en el libro público.`,t:Date.now()});
-    save();render();toast('Donación anotada en el libro público. Alison te escribe por WhatsApp.')}
+    subir('fondo',S.fondo.movs[S.fondo.movs.length-1]);save();render();toast('Donación anotada en el libro público. Alison te escribe por WhatsApp.')}
   else if(f.id==='fLlevo'){const it=S.stock.items.find(i=>i.id===val('lItem')),n=parseFloat(val('lCant').replace(',','.'));if(!it||!(n>0)){toast('Escribe la cantidad.');return}
     const nom=val('lNom')||'Anónimo';
     S.stock.movs.push({id:'k'+Date.now(),f:iso(HOY),item:it.id,tipo:'entrada',cant:n,quien:`${nom} (por entregar)`,estado:'por recibir'});
     S.outbox.push({tel:val('lTel').replace(/\D/g,''),nombre:nom,txt:`Gracias por los ${qty(n,it.u)} de ${it.nombre.toLowerCase()}. Puedes dejarlo en AlitasCk, Los Bajos de Montecristi. ¿Qué día pasas?`,t:Date.now()});
-    save();render();toast('Anotado en el stock público. Alison te escribe con la dirección.')}
+    subir('stock',S.stock.movs[S.stock.movs.length-1]);save();render();toast('Anotado en el stock público. Alison te escribe con la dirección.')}
   else if(f.id==='fMov'){const it=S.stock.items.find(i=>i.id===val('mItem')),n=parseFloat(val('mCant').replace(',','.'));if(!it||!(n>0))return;const tipo=val('mTipo');
     it.cant=Math.max(0,it.cant+(tipo==='entrada'?n:-n));S.stock.movs.push({id:'k'+Date.now(),f:iso(HOY),item:it.id,tipo,cant:n,quien:val('mDet')||(tipo==='entrada'?'Entrada':'Consumo'),estado:'recibido'});save();render();toast(`${it.nombre}: ahora ${qty(it.cant,it.u)}.`)}
   else if(f.id==='fItem'){S.stock.items.push({id:'s'+Date.now(),nombre:val('iN'),para:val('iP'),u:val('iU'),cant:parseFloat(val('iC').replace(',','.'))||0,diario:parseFloat(val('iD').replace(',','.'))||0});save();render();toast('Alimento agregado al inventario.')}
@@ -548,13 +550,29 @@ document.addEventListener('submit',e=>{
     const z=val('qZ'),ll=punto||ZONAS[z];
     S.rescatistas.push({id:'q'+Date.now(),nombre:val('qN'),zona:z,lat:ll[0],lng:ll[1],esp,hogar:parseInt(val('qH'))||0,actual:parseInt(val('qA'))||0,necesita:val('qNe')||'—',estado:'por verificar'});
     S.outbox.push({tel:val('qT').replace(/\D/g,''),nombre:val('qN'),txt:`Hola ${val('qN').split(' ')[0]}, recibimos tu registro como rescatista en ${z}. Te escribimos para verificarte y ya apareces en el mapa.`,t:Date.now()});
-    punto=null;save();render();toast('Registrado en el mapa, por verificar.')}
+    subir('rescatista',S.rescatistas[S.rescatistas.length-1]);punto=null;save();render();toast('Registrado en el mapa, por verificar.')}
   else if(f.id==='fSal'){const n=parseFloat(val('sMon').replace(',','.'));if(!(n>0))return;
     S.fondo.movs.push({id:'f'+Date.now(),f:iso(HOY),tipo:'salida',quien:'Fondo',concepto:val('sCon'),destino:val('sDest'),monto:n,estado:'verificado'});save();render();toast('Salida publicada en el libro.')}
-  else if(f.id==='fCaso'){S.fondo.casos.unshift({id:'c'+Date.now(),titulo:val('cT'),lugar:val('cL'),especie:val('cE'),desc:val('cD')||'Por evaluar.',meta:parseFloat(val('cM'))||50,estado:'abierto'});save();render();toast('Caso abierto. El equipo lo revisa.')}
+  else if(f.id==='fCaso'){S.fondo.casos.unshift({id:'c'+Date.now(),titulo:val('cT'),lugar:val('cL'),especie:val('cE'),desc:val('cD')||'Por evaluar.',meta:parseFloat(val('cM'))||50,estado:'abierto'});subir('caso',S.fondo.casos[0]);save();render();toast('Caso abierto. El equipo lo revisa.')}
   else if(f.id==='fRef'){S.refugios.push({id:'r'+Date.now(),nombre:val('rN'),tipo:val('rT'),ciudad:val('rC'),desc:val('rD'),necesita:val('rNec').split(',').map(x=>x.trim()).filter(Boolean),meta:parseInt(val('rM'))||0,recaudado:0,animales:parseInt(val('rA'))||0});save();render();toast('Refugio agregado. El equipo lo verifica antes de publicar cuentas.')}
 });
 window.addEventListener('hashchange',render);
+/* ---------- SUPABASE EN VIVO ---------- */
+const SB_URL='https://zfkcasyxwsphnxvanloj.supabase.co',SB_KEY='sb_publishable_mbItCyCHL9wK-mjdSuo85Q_q8WkDuI5';
+let sb=null;try{if(window.supabase&&SB_URL.startsWith('https'))sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+const vistos=new Set();
+function aplicar(row){if(vistos.has(row.id))return;vistos.add(row.id);const d=row.datos||{};
+  const add=(arr,first)=>{if(!arr.some(x=>x.id===d.id))first?arr.unshift(d):arr.push(d)};
+  if(row.tipo==='fondo')add(S.fondo.movs);else if(row.tipo==='rescatista')add(S.rescatistas);else if(row.tipo==='stock')add(S.stock.movs);else if(row.tipo==='donacion')add(S.donaciones);else if(row.tipo==='caso')add(S.fondo.casos,1)}
+function subir(tipo,datos){if(sb)sb.from('registros').insert({tipo,datos}).then(({error})=>{if(error)toast('No se pudo guardar en Supabase: '+error.message)})}
+window.__subir=subir;
+function rerenderSeguro(){const a=document.activeElement;if(a&&a.closest&&a.closest('form'))return;render()}
+async function sync(){if(!sb)return;
+  const{data,error}=await sb.from('registros').select('id,tipo,datos').order('id');
+  if(error){$('#live').textContent='Supabase no responde; modo demo.';return}
+  data.forEach(aplicar);$('#live').textContent=`● En vivo con Supabase · ${data.length} registros públicos de la comunidad`;rerenderSeguro();
+  sb.channel('registros').on('postgres_changes',{event:'INSERT',schema:'public',table:'registros'},p=>{aplicar(p.new);vistos.size;$('#live').textContent=`● En vivo con Supabase · nuevo registro ${new Date().toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})}`;rerenderSeguro()}).subscribe()}
+sync();
 let qrHecho=false;
 $('#btnQR').addEventListener('click',()=>{const ov=$('#qrov');ov.hidden=false;
   if(!qrHecho){if(typeof QRCode!=='undefined'){new QRCode($('#qrcode'),{text:'https://megalahes.github.io/carnet-veterinario-alitasck/',width:512,height:512,colorDark:'#0d5c63',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});qrHecho=true}else $('#qrcode').textContent='No se pudo generar el QR; usa el enlace de abajo.'}
