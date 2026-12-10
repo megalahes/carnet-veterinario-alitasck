@@ -81,6 +81,53 @@ create table if not exists donaciones (
   creado      timestamptz default now()
 );
 
+-- Fondo solidario: libro 100% público (entradas y salidas).
+create table if not exists casos_calle (
+  id          uuid primary key default gen_random_uuid(),
+  titulo      text not null,
+  lugar       text,
+  especie     text,
+  descripcion text,
+  meta        numeric(10,2) default 0,
+  estado      text default 'abierto' check (estado in ('abierto','atendido','cerrado')),
+  creado      timestamptz default now()
+);
+
+create table if not exists fondo_movimientos (
+  id             uuid primary key default gen_random_uuid(),
+  fecha          date not null default current_date,
+  tipo           text not null check (tipo in ('entrada','salida')),
+  nombre_publico text not null default 'Anónimo',  -- el teléfono del donante va aparte y no es público
+  concepto       text not null,
+  caso_id        uuid references casos_calle(id),
+  refugio_id     uuid references refugios(id),
+  monto          numeric(10,2) not null check (monto > 0),
+  comprobante_url text,                              -- foto/PDF del comprobante o factura (Storage)
+  estado         text default 'por verificar' check (estado in ('por verificar','verificado','rechazado')),
+  creado         timestamptz default now()
+);
+
+create table if not exists fondo_contactos (       -- privado: solo equipo y Alison
+  movimiento_id uuid primary key references fondo_movimientos(id) on delete cascade,
+  telefono      text not null
+);
+
+create or replace view fondo_saldo as
+select coalesce(sum(case when tipo='entrada' then monto end),0) as recibido,
+       coalesce(sum(case when tipo='salida'  then monto end),0) as entregado,
+       coalesce(sum(case when tipo='entrada' then monto else -monto end),0) as saldo
+from fondo_movimientos where estado = 'verificado';
+
+alter table casos_calle       enable row level security;
+alter table fondo_movimientos enable row level security;
+alter table fondo_contactos   enable row level security;
+create policy "libro publico" on fondo_movimientos for select using (true);
+create policy "donar al fondo" on fondo_movimientos for insert
+  with check (tipo = 'entrada' and estado = 'por verificar');
+create policy "casos publicos" on casos_calle for select using (true);
+create policy "reportar caso" on casos_calle for insert with check (estado = 'abierto');
+-- fondo_contactos sin políticas: nadie del público lo lee. Salidas y verificaciones las hace el equipo (service role).
+
 -- Lo recaudado del mes cuenta solo lo confirmado con comprobante.
 create or replace view refugios_publicos as
 select r.*,
