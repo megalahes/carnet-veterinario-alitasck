@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carnet veterinario AlitasCk</title>
-<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, y una sección de donaciones reúne refugios de perros, gatos y aliados con sus metas y necesidades. Estilo de carnet de vacunación en verde azulado, durazno y coral.">
+<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle. Estilo de carnet de vacunación en verde azulado, durazno y coral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -88,6 +88,12 @@ input,select,textarea{font:16px "Nunito Sans",sans-serif;padding:10px 12px;borde
 .refs{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 .ref{display:flex;flex-direction:column}.ref svg{width:72px;height:58px;flex:none}.ref button{margin-top:auto}
 .bar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--coral);border-radius:999px}
+.big{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(44px,7vw,72px);line-height:1;color:var(--teal);margin:4px 0 14px}
+.bar2{height:14px;border-radius:999px;background:color-mix(in srgb,var(--teal) 25%,transparent);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--teal)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:10px;margin-top:16px;font-size:14px;color:var(--mute)}.kpis b{display:block;font-size:20px;color:var(--ink);white-space:nowrap}
+.ledger{width:100%;border-collapse:collapse;font-size:15px}.ledger th{text-align:left;color:var(--mute);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}.ledger td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.num{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.num.entrada{color:var(--ok)}.num.salida{color:var(--coral)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
 details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px;display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -99,11 +105,12 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px
 <header class="band"><div class="wrap">
 <h1>Carnet digital AlitasCk</h1>
 <p>El dueño ve la próxima consulta, la próxima vacuna, el peso y todo lo que registra el médico. Alison lo responde y lo recuerda por WhatsApp.</p>
-<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a></nav>
+<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a></nav>
 </div></header>
 <main class="band"><div class="wrap" id="view"></div>
 <p class="wrap sample">Prototipo con mascotas, dueños y refugios de ejemplo; los cambios se guardan solo en este navegador. Acceso de prueba: 0991234567 o 0987654321, código 1234.</p></main>
 <div class="toast" id="toast" role="status"></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -167,6 +174,23 @@ function semDon(){
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.mascotas)S=semilla();
 if(!S.refugios)Object.assign(S,semDon());
+if(!S.fondo)S.fondo={
+  casos:[
+    {id:'c1',titulo:'Perrita atropellada en el malecón',lugar:'Manta, malecón escénico',especie:'perro',desc:'Fractura en pata trasera. Necesita radiografía, cirugía y hogar temporal.',meta:180,estado:'abierto'},
+    {id:'c2',titulo:'Camada de 5 gatitos abandonados',lugar:'Montecristi, mercado',desc:'Desparasitación, vacunas y leche hasta que puedan ser adoptados.',especie:'gato',meta:90,estado:'abierto'},
+    {id:'c3',titulo:'Paloma con ala lastimada',lugar:'Los Bajos, Montecristi',desc:'Curación y reposo de 3 semanas.',especie:'ave',meta:25,estado:'atendido'}
+  ],
+  movs:[
+    {id:'f1',f:addD(-20),tipo:'entrada',quien:'Andrea M.',concepto:'Donación al fondo general',destino:'general',monto:20,estado:'verificado'},
+    {id:'f2',f:addD(-15),tipo:'entrada',quien:'Anónimo',concepto:'Donación para la paloma',destino:'c3',monto:25,estado:'verificado'},
+    {id:'f3',f:addD(-12),tipo:'salida',quien:'Fondo',concepto:'Curación de la paloma (factura de medicinas)',destino:'c3',monto:18.5,estado:'verificado'},
+    {id:'f4',f:addD(-8),tipo:'entrada',quien:'Luis R.',concepto:'Donación para la perrita del malecón',destino:'c1',monto:50,estado:'verificado'},
+    {id:'f5',f:addD(-6),tipo:'entrada',quien:'Tienda aliada',concepto:'Donación al fondo general',destino:'general',monto:40,estado:'verificado'},
+    {id:'f6',f:addD(-5),tipo:'salida',quien:'Fondo',concepto:'Radiografía de la perrita del malecón',destino:'c1',monto:35,estado:'verificado'},
+    {id:'f7',f:addD(-3),tipo:'salida',quien:'Fondo',concepto:'Saco de comida para Patitas del Puerto',destino:'r1',monto:28,estado:'verificado'},
+    {id:'f8',f:addD(-1),tipo:'entrada',quien:'Carla V.',concepto:'Donación para los gatitos',destino:'c2',monto:15,estado:'por verificar'}
+  ]};
+let libro='todo';
 let filtro='todos';
 let sesion=null,selPet=null,alisonTel='0991234567',chats={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -308,11 +332,39 @@ function vDonar(){
   <details class="panel"><summary>Registra tu refugio o negocio aliado</summary><form id="fRef"><label>Nombre<input id="rN" required></label><div class="two"><label>Tipo<select id="rT"><option value="perros">Perritos</option><option value="gatos">Gatitos</option><option value="aliados">Aliado</option></select></label><label>Ciudad<input id="rC" required></label></div><label>Qué hacen<input id="rD" required></label><label>Qué necesitan (separado por comas)<input id="rNec"></label><div class="two"><label>Meta mensual $<input id="rM" inputmode="numeric"></label><label>Animales en cuidado<input id="rA" inputmode="numeric"></label></div><button class="main" type="submit">Enviar para revisión</button></form></details></div></div>`;
 }
 
+/* ---------- FONDO SOLIDARIO ---------- */
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+const destNom=d=>d==='general'?'Fondo general':(S.fondo.casos.find(c=>c.id===d)?.titulo||S.refugios.find(r=>r.id===d)?.nombre||d);
+const okMovs=()=>S.fondo.movs.filter(m=>m.estado==='verificado');
+const recibidoCaso=id=>okMovs().filter(m=>m.destino===id&&m.tipo==='entrada').reduce((a,m)=>a+m.monto,0);
+const gastadoCaso=id=>okMovs().filter(m=>m.destino===id&&m.tipo==='salida').reduce((a,m)=>a+m.monto,0);
+function vFondo(){
+  const ok=okMovs(),ent=ok.filter(m=>m.tipo==='entrada').reduce((a,m)=>a+m.monto,0),sal=ok.filter(m=>m.tipo==='salida').reduce((a,m)=>a+m.monto,0);
+  const pend=S.fondo.movs.filter(m=>m.estado!=='verificado').reduce((a,m)=>a+m.monto,0);
+  const donantes=new Set(ok.filter(m=>m.tipo==='entrada').map(m=>m.quien)).size;
+  const movs=S.fondo.movs.filter(m=>libro==='todo'||m.tipo===libro).slice().sort((a,b)=>a.f<b.f?1:-1);
+  const dOpts=`<option value="general">Fondo general</option>${S.fondo.casos.filter(c=>c.estado==='abierto').map(c=>`<option value="${esc(c.id)}">Caso: ${esc(c.titulo)}</option>`).join('')}${S.refugios.map(r=>`<option value="${esc(r.id)}">Refugio: ${esc(r.nombre)}</option>`).join('')}`;
+  return `<h2>Fondo solidario, todo a la vista</h2><p class="mute" style="margin:6px 0 18px;max-width:70ch">Cada dólar que entra y cada dólar que sale queda en este libro público, con su comprobante. El fondo ayuda a refugios y a animales que viven en la calle.</p>
+  <div class="grid"><div class="panel soft"><small class="mute" style="font-weight:800">Saldo disponible</small><div class="big">${money(ent-sal)}</div>
+  <div class="bar2"><i style="width:${ent?Math.round(sal/ent*100):0}%"></i></div><p class="mute" style="margin:6px 0 0">${ent?Math.round(sal/ent*100):0}% de lo recibido ya se usó en animales</p>
+  <div class="kpis"><div><b>${money(ent)}</b>recibido</div><div><b>${money(sal)}</b>entregado</div><div><b>${donantes}</b>donantes</div><div><b>${money(pend)}</b>por verificar</div></div></div>
+  <form class="panel" id="fFon"><h3>Donar al fondo</h3>
+  <div class="two"><label>Monto en $<input id="fMonto" inputmode="decimal" required placeholder="10"></label><label>Para<select id="fDest">${dOpts}</select></label></div>
+  <div class="two"><label>Nombre público<input id="fNom" placeholder="Ej.: Ana P."></label><label>Tu WhatsApp (no se publica)<input id="fTel" inputmode="tel" required></label></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fAnon" style="width:22px;min-height:22px"> Aparecer como Anónimo</label>
+  <button class="main" type="submit">Donar con Alison</button><p class="mute" style="margin:0">El monto siempre es público. Entra al saldo cuando el equipo verifica el comprobante.</p></form></div>
+  <h3 style="margin:26px 0 12px">Animales en la calle</h3><div class="refs">${S.fondo.casos.map(c=>{const rec=recibidoCaso(c.id),gas=gastadoCaso(c.id),pc=Math.min(100,Math.round(rec/c.meta*100));return `<article class="panel ref"><div class="row" style="flex-wrap:nowrap">${petSvg(c.especie)}<div><h3>${esc(c.titulo)}</h3><span class="mute">${esc(c.lugar)}</span></div></div><p style="margin:10px 0">${esc(c.desc)}</p><div class="bar"><i style="width:${pc}%"></i></div><p class="mute" style="margin:4px 0 12px">${money(rec)} de ${money(c.meta)} · gastado ${money(gas)}</p>${c.estado==='abierto'?`<button class="main" data-caso="${esc(c.id)}">Apoyar este caso</button>`:'<span class="tag ok" style="align-self:flex-start">Atendido</span>'}</article>`}).join('')}</div>
+  <div class="panel" style="margin-top:20px"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>Libro público del fondo</h3><div class="row">${[['todo','Todo'],['entrada','Entradas'],['salida','Salidas']].map(([k,v])=>`<button class="chip" data-lib="${k}" aria-pressed="${k===libro}">${v}</button>`).join('')}</div></div>
+  <div class="scroll"><table class="stack ledger"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Destino</th><th>Monto</th><th>Estado</th></tr></thead><tbody>${movs.map(m=>`<tr><td class="date">${fmtL(m.f)}</td><td>${esc(m.quien)} · ${esc(m.concepto)}</td><td>${esc(destNom(m.destino))}</td><td class="num ${m.tipo}">${m.tipo==='entrada'?'+':'−'}${money(m.monto)}</td><td>${m.estado==='verificado'?'<span class="tag ok">verificado</span>':`<button class="chip" data-ver="${esc(m.id)}" style="min-height:36px;padding:4px 10px;font-size:13px">Verificar (equipo)</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="grid" style="margin-top:20px"><details class="panel"><summary>Registrar una salida del fondo (equipo)</summary><form id="fSal"><label>Qué se pagó<input id="sCon" required placeholder="Ej.: cirugía, saco de comida"></label><div class="two"><label>Para<select id="sDest">${dOpts}</select></label><label>Monto $<input id="sMon" inputmode="decimal" required></label></div><button class="main" type="submit">Publicar salida con su comprobante</button></form></details>
+  <details class="panel"><summary>Reportar un animal en la calle</summary><form id="fCaso"><label>Qué pasa<input id="cT" required placeholder="Ej.: perrito herido"></label><div class="two"><label>Dónde<input id="cL" required></label><label>Especie<select id="cE"><option value="perro">Perro</option><option value="gato">Gato</option><option value="ave">Ave u otro</option></select></label></div><label>Detalle<input id="cD"></label><label>Cuánto se necesita, aproximado $<input id="cM" inputmode="numeric" value="50"></label><button class="main" type="submit">Abrir caso</button></form></details></div>`;
+}
+
 /* ---------- RUTA Y EVENTOS ---------- */
 function render(){
-  const r=['cliente','medico','alison','donar'].includes(location.hash.slice(1))?location.hash.slice(1):'cliente';
+  const r=['cliente','medico','alison','donar','fondo'].includes(location.hash.slice(1))?location.hash.slice(1):'cliente';
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#view').innerHTML=r==='cliente'?vCliente():r==='medico'?vMedico():r==='donar'?vDonar():vAlison();
+  $('#view').innerHTML=r==='cliente'?vCliente():r==='medico'?vMedico():r==='donar'?vDonar():r==='fondo'?vFondo():vAlison();
   if(ro)ro.disconnect();const s=$('#peso');if(s){ro=new ResizeObserver(drawPeso);ro.observe(s)}
   const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;
   const ap=$('#aPet');if(ap){const upd=()=>{const p=S.mascotas.find(x=>x.id===ap.value);$('#aKgL').textContent=esAve(p)?'Peso (g)':'Peso (kg)'};ap.onchange=upd;upd()}
@@ -327,6 +379,9 @@ document.addEventListener('click',e=>{
   else if(b.id==='salir'){sesion=null;render()}
   else if(b.dataset.q){preguntar(b.dataset.q)}
   else if(b.dataset.fil){filtro=b.dataset.fil;render()}
+  else if(b.dataset.lib){libro=b.dataset.lib;render()}
+  else if(b.dataset.ver){const m=S.fondo.movs.find(x=>x.id===b.dataset.ver);if(m){m.estado='verificado';save();render();toast('Comprobante verificado. Ya cuenta en el saldo.')}}
+  else if(b.dataset.caso){$('#fDest').value=b.dataset.caso;$('#fFon').scrollIntoView({behavior:'smooth',block:'start'});$('#fMonto').focus({preventScroll:true})}
   else if(b.dataset.don){$('#dRef').value=b.dataset.don;$('#fDon').scrollIntoView({behavior:'smooth',block:'start'});$('#dMonto').focus({preventScroll:true})}
 });
 document.addEventListener('change',e=>{if(e.target.id==='alTel'){alisonTel=e.target.value;render()}});
@@ -358,6 +413,14 @@ document.addEventListener('submit',e=>{
     S.donaciones.push({ref:r.id,quien:nom,tipo,monto:tipo==='dinero'?num:0,detalle:tipo==='dinero'?'':m,estado:'por confirmar',t:Date.now()});
     const txt=tipo==='dinero'?`Gracias ${nom.split(' ')[0]}. Te paso la cuenta verificada de ${r.nombre} para tus $${num}. Cuando transfieras, mándame el comprobante.`:`Gracias ${nom.split(' ')[0]}. Puedes dejar "${m}" para ${r.nombre} en AlitasCk, Los Bajos de Montecristi. ¿Qué día pasas?`;
     S.outbox.push({tel,nombre:nom,txt,t:Date.now()});save();render();toast(`Alison le escribió a ${nom} por WhatsApp.`)}
+  else if(f.id==='fFon'){const n=parseFloat(val('fMonto').replace(',','.'));if(!(n>0)){toast('Escribe el monto en dólares.');return}
+    const nom=$('#fAnon').checked||!val('fNom')?'Anónimo':val('fNom'),tel=val('fTel').replace(/\D/g,''),d=val('fDest');
+    S.fondo.movs.push({id:'f'+Date.now(),f:iso(HOY),tipo:'entrada',quien:nom,concepto:d==='general'?'Donación al fondo general':'Donación para '+destNom(d),destino:d,monto:n,estado:'por verificar'});
+    S.outbox.push({tel,nombre:nom,txt:`Gracias por apoyar el fondo con ${money(n)}. Te paso la cuenta del fondo; mándame el comprobante y tu donación aparece verificada en el libro público.`,t:Date.now()});
+    save();render();toast('Donación anotada en el libro público. Alison te escribe por WhatsApp.')}
+  else if(f.id==='fSal'){const n=parseFloat(val('sMon').replace(',','.'));if(!(n>0))return;
+    S.fondo.movs.push({id:'f'+Date.now(),f:iso(HOY),tipo:'salida',quien:'Fondo',concepto:val('sCon'),destino:val('sDest'),monto:n,estado:'verificado'});save();render();toast('Salida publicada en el libro.')}
+  else if(f.id==='fCaso'){S.fondo.casos.unshift({id:'c'+Date.now(),titulo:val('cT'),lugar:val('cL'),especie:val('cE'),desc:val('cD')||'Por evaluar.',meta:parseFloat(val('cM'))||50,estado:'abierto'});save();render();toast('Caso abierto. El equipo lo revisa.')}
   else if(f.id==='fRef'){S.refugios.push({id:'r'+Date.now(),nombre:val('rN'),tipo:val('rT'),ciudad:val('rC'),desc:val('rD'),necesita:val('rNec').split(',').map(x=>x.trim()).filter(Boolean),meta:parseInt(val('rM'))||0,recaudado:0,animales:parseInt(val('rA'))||0});save();render();toast('Refugio agregado. El equipo lo verifica antes de publicar cuentas.')}
 });
 window.addEventListener('hashchange',render);
