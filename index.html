@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carnet veterinario AlitasCk</title>
-<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle, y un inventario público de alimentos del refugio muestra para cuántos días alcanza cada uno. Estilo de carnet de vacunación en verde azulado, durazno y coral.">
+<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle, y un inventario público de alimentos del refugio muestra para cuántos días alcanza cada uno. Un mapa de Manta ubica a los rescatistas independientes por barrio. Estilo de carnet de vacunación en verde azulado, durazno y coral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* VOICE everyday, warm and clear for pet owners and the vet team
    IDEA the paper vaccination booklet a vet stamps, made digital
@@ -97,6 +98,13 @@ input,select,textarea{font:16px "Nunito Sans",sans-serif;padding:10px 12px;borde
 .stock li{grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto;align-items:center}
 .sbar{display:grid;gap:4px;font-size:14px}
 @media(max-width:600px){.stock li{grid-template-columns:minmax(0,1fr) auto}.stock .sbar{grid-column:1/-1;grid-row:2}}
+.mapgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+#mapa{height:clamp(360px,58vh,560px);background:var(--soft)}
+.reslist{max-height:clamp(400px,62vh,600px);overflow-y:auto}
+.reslist li{grid-template-columns:auto minmax(0,1fr) auto;align-items:start}
+.dot{width:14px;height:14px;border-radius:50%;margin-top:6px}
+.leaflet-popup-content{font:14px/1.4 "Nunito Sans",sans-serif;color:#15211f}
+@media(max-width:760px){.mapgrid{grid-template-columns:minmax(0,1fr)}.reslist{max-height:none}}
 details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px;display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -108,11 +116,12 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px
 <header class="band"><div class="wrap">
 <h1>Carnet digital AlitasCk</h1>
 <p>El dueño ve la próxima consulta, la próxima vacuna, el peso y todo lo que registra el médico. Alison lo responde y lo recuerda por WhatsApp.</p>
-<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a></nav>
+<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a><a href="#mapa">Mapa de rescatistas</a></nav>
 </div></header>
 <main class="band"><div class="wrap" id="view"></div>
 <p class="wrap sample">Prototipo con mascotas, dueños y refugios de ejemplo; los cambios se guardan solo en este navegador. Acceso de prueba: 0991234567 o 0987654321, código 1234.</p></main>
 <div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
 {
@@ -215,6 +224,18 @@ if(!S.stock)S.stock={
     {id:'k4',f:addD(-1),item:'s7',tipo:'entrada',cant:6,quien:'Mercado de Montecristi',estado:'recibido'},
     {id:'k5',f:addD(0),item:'s3',tipo:'entrada',cant:1,quien:'Ana P. (por entregar)',estado:'por recibir'}
   ]};
+const ZONAS={'Tarqui':[-0.953,-80.722],'Centro de Manta':[-0.948,-80.732],'Barbasquillo':[-0.944,-80.748],'Los Esteros':[-0.949,-80.703],'Jocay':[-0.962,-80.713],'Santa Martha':[-0.972,-80.718],'Urbirríos':[-0.985,-80.705],'San Mateo':[-0.958,-80.786],'Jaramijó':[-0.948,-80.639],'Montecristi':[-1.046,-80.659],'Los Bajos (Montecristi)':[-1.028,-80.676]};
+if(!S.rescatistas)S.rescatistas=[
+  {id:'q1',nombre:'Rescate Tarqui Solidario',zona:'Tarqui',lat:-0.953,lng:-80.722,esp:['perros'],hogar:3,actual:5,necesita:'Hogares temporales y comida',estado:'verificado'},
+  {id:'q2',nombre:'Gatitos de Barbasquillo',zona:'Barbasquillo',lat:-0.944,lng:-80.748,esp:['gatos'],hogar:6,actual:4,necesita:'Arena y esterilizaciones',estado:'verificado'},
+  {id:'q3',nombre:'Patitas Los Esteros',zona:'Los Esteros',lat:-0.949,lng:-80.703,esp:['perros','gatos'],hogar:2,actual:3,necesita:'Transporte al veterinario',estado:'verificado'},
+  {id:'q4',nombre:'Alas de Manta',zona:'Santa Martha',lat:-0.972,lng:-80.718,esp:['aves','fauna'],hogar:10,actual:6,necesita:'Jaulas y semillas',estado:'verificado'},
+  {id:'q5',nombre:'Huellas de Jocay',zona:'Jocay',lat:-0.962,lng:-80.713,esp:['perros'],hogar:1,actual:2,necesita:'Antipulgas',estado:'verificado'},
+  {id:'q6',nombre:'Refugio zoológico AlitasCk',zona:'Los Bajos (Montecristi)',lat:-1.028,lng:-80.676,esp:['aves','fauna','perros','gatos'],hogar:15,actual:113,necesita:'Ver stock público',estado:'verificado'},
+  {id:'q7',nombre:'Amigos del Malecón',zona:'Centro de Manta',lat:-0.948,lng:-80.732,esp:['perros','gatos'],hogar:0,actual:8,necesita:'Comida para el comedor callejero',estado:'por verificar'}
+];
+const ESP={perros:['Perros','#e8471f'],gatos:['Gatos','#7a4fd0'],aves:['Aves','#e0a128'],fauna:['Fauna silvestre','#1d7a4a']};
+let filEsp='todos',mapa=null,capa=null,punto=null;
 const diasStock=i=>i.diario?i.cant/i.diario:99;
 const nivel=d=>d<3?['crítico','due']:d<7?['bajo','']:['bien','ok'];
 const qty=(n,u)=>`${(Math.round(n*10)/10).toLocaleString('es-EC')} ${u}`;
@@ -409,11 +430,44 @@ function vStock(){
   <details class="panel"><summary>Agregar un alimento al inventario (equipo)</summary><form id="fItem"><label>Nombre<input id="iN" required></label><div class="two"><label>Para qué animales<input id="iP" required></label><label>Unidad<select id="iU"><option>kg</option><option>unidades</option><option>frascos</option><option>litros</option></select></label></div><div class="two"><label>Cantidad actual<input id="iC" inputmode="decimal" required></label><label>Consumo por día<input id="iD" inputmode="decimal" required></label></div><button class="main" type="submit">Agregar</button></form></details></div>`;
 }
 
+/* ---------- MAPA DE RESCATISTAS ---------- */
+const resVis=()=>S.rescatistas.filter(r=>filEsp==='todos'||r.esp.includes(filEsp));
+function vMapa(){
+  const R=resVis(),ver=S.rescatistas.filter(r=>r.estado==='verificado');
+  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Rescatistas independientes en Manta</h2><div class="row">${[['todos','Todos'],...Object.entries(ESP).map(([k,v])=>[k,v[0]])].map(([k,v])=>`<button class="chip" data-esp="${k}" aria-pressed="${k===filEsp}">${v}</button>`).join('')}</div></div>
+  <p class="mute" style="margin:0 0 16px">${ver.length} rescatistas verificados · ${ver.reduce((a,r)=>a+r.actual,0)} animales rescatados ahora · ${ver.reduce((a,r)=>a+r.hogar,0)} cupos de hogar temporal. Cada punto marca el barrio, nunca la casa; el contacto es por Alison.</p>
+  <div class="mapgrid"><div class="panel" style="padding:0;overflow:hidden"><div id="mapa"></div><p id="mapNota" class="mute" style="margin:0;padding:8px 14px;font-size:13px">Toca el mapa para marcar tu barrio al registrarte.</p></div>
+  <ul class="list panel reslist">${R.map(r=>`<li><span class="dot" style="background:${ESP[r.esp[0]][1]}"></span><span><b>${esc(r.nombre)}</b><br><span class="mute">${esc(r.zona)} · ${r.esp.map(e=>ESP[e][0]).join(', ')}</span><br><span class="mute">${r.actual} animales · ${r.hogar} cupos · Necesita: ${esc(r.necesita)}</span></span><span style="display:grid;gap:6px;justify-items:end"><span class="tag ${r.estado==='verificado'?'ok':''}">${esc(r.estado)}</span><button class="chip" data-ver-mapa="${esc(r.id)}" style="min-height:36px;padding:4px 12px;font-size:13px">Ver</button></span></li>`).join('')||'<li>No hay rescatistas en esta categoría.</li>'}</ul></div>
+  <div class="grid" style="margin-top:20px"><form class="panel" id="fRes"><h3>Soy rescatista: quiero aparecer en el mapa</h3>
+  <label>Nombre o nombre de tu grupo<input id="qN" required></label>
+  <div class="two"><label>Barrio o zona<select id="qZ">${Object.keys(ZONAS).map(z=>`<option>${esc(z)}</option>`).join('')}</select></label><label>Tu WhatsApp (no se publica)<input id="qT" inputmode="tel" required></label></div>
+  <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;font-size:15px;margin-bottom:6px">Qué animales rescatas</legend><div class="row">${Object.entries(ESP).map(([k,v])=>`<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" name="qE" value="${k}" style="width:22px;min-height:22px"> ${v[0]}</label>`).join('')}</div></fieldset>
+  <div class="two"><label>Animales que tienes ahora<input id="qA" inputmode="numeric" value="0"></label><label>Cupos de hogar temporal<input id="qH" inputmode="numeric" value="0"></label></div>
+  <label>Qué necesitas<input id="qNe" placeholder="Ej.: comida, transporte, esterilizaciones"></label>
+  <button class="main" type="submit">Enviar para verificación</button><p class="mute" style="margin:0">El equipo verifica a cada rescatista antes de mostrarlo como verificado. Si tocas el mapa, usamos ese punto redondeado al barrio.</p></form>
+  <div class="panel soft"><h3>Cómo ayuda el mapa</h3><ul class="list"><li><span class="date">1</span><span>Alguien encuentra un animal: ve qué rescatista está más cerca y le escribe por Alison.</span><span></span></li><li><span class="date">2</span><span>Los rescatistas con cupo reciben a los animales que otros no pueden tener.</span><span></span></li><li><span class="date">3</span><span>El fondo solidario y el stock del refugio apoyan a los rescatistas verificados.</span><span></span></li></ul></div></div>`;
+}
+function initMapa(){
+  const el=$('#mapa');if(!el)return;
+  if(typeof L==='undefined'){el.innerHTML='<p style="padding:20px">No se pudo cargar el mapa. La lista de rescatistas sigue al lado.</p>';return}
+  mapa=L.map(el,{scrollWheelZoom:false}).setView([-0.975,-80.715],12);
+  const t=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mapa);
+  let err=0;t.on('tileerror',()=>{if(!err++)$('#mapNota').textContent='El fondo del mapa no carga en esta vista; ábrelo en la página pública. Los puntos sí se ven.'});
+  capa=L.layerGroup().addTo(mapa);
+  resVis().forEach(r=>{const c=ESP[r.esp[0]][1];
+    L.circleMarker([r.lat,r.lng],{radius:Math.min(18,8+r.actual/3),color:'#fff',weight:2,fillColor:c,fillOpacity:r.estado==='verificado'?.9:.45}).addTo(capa)
+     .bindPopup(`<b>${esc(r.nombre)}</b><br>${esc(r.zona)}<br>${r.esp.map(e=>ESP[e][0]).join(', ')}<br>${r.actual} animales · ${r.hogar} cupos<br><i>Contacto por Alison: 098 406 3816</i>`)});
+  mapa.on('click',e=>{const ll=[+e.latlng.lat.toFixed(3),+e.latlng.lng.toFixed(3)];punto=ll;if(capa._p)capa.removeLayer(capa._p);capa._p=L.circleMarker(ll,{radius:9,color:'#15211f',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(capa).bindPopup('Tu barrio aproximado').openPopup();$('#mapNota').textContent=`Punto marcado (${ll[0]}, ${ll[1]}). Completa el formulario de abajo.`});
+  setTimeout(()=>mapa&&mapa.invalidateSize(),50);
+}
+
 /* ---------- RUTA Y EVENTOS ---------- */
 function render(){
-  const r=['cliente','medico','alison','donar','fondo','stock'].includes(location.hash.slice(1))?location.hash.slice(1):'cliente';
+  if(mapa){mapa.remove();mapa=null}
+  const r=['cliente','medico','alison','donar','fondo','stock','mapa'].includes(location.hash.slice(1))?location.hash.slice(1):'cliente';
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#view').innerHTML=r==='cliente'?vCliente():r==='medico'?vMedico():r==='donar'?vDonar():r==='fondo'?vFondo():r==='stock'?vStock():vAlison();
+  $('#view').innerHTML=r==='cliente'?vCliente():r==='medico'?vMedico():r==='donar'?vDonar():r==='fondo'?vFondo():r==='stock'?vStock():r==='mapa'?vMapa():vAlison();
+  if(r==='mapa')initMapa();
   if(ro)ro.disconnect();const s=$('#peso');if(s){ro=new ResizeObserver(drawPeso);ro.observe(s)}
   const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;
   const ap=$('#aPet');if(ap){const upd=()=>{const p=S.mascotas.find(x=>x.id===ap.value);$('#aKgL').textContent=esAve(p)?'Peso (g)':'Peso (kg)'};ap.onchange=upd;upd()}
@@ -429,6 +483,8 @@ document.addEventListener('click',e=>{
   else if(b.dataset.q){preguntar(b.dataset.q)}
   else if(b.dataset.fil){filtro=b.dataset.fil;render()}
   else if(b.dataset.lib){libro=b.dataset.lib;render()}
+  else if(b.dataset.esp){filEsp=b.dataset.esp;render()}
+  else if(b.dataset.verMapa){const r=S.rescatistas.find(x=>x.id===b.dataset.verMapa);if(r&&mapa){mapa.setView([r.lat,r.lng],15);capa.eachLayer(l=>{const p=l.getLatLng&&l.getLatLng();if(p&&p.lat===r.lat&&p.lng===r.lng&&l.getPopup())l.openPopup()});$('#mapa').scrollIntoView({behavior:'smooth',block:'center'})}}
   else if(b.dataset.llevo){$('#lItem').value=b.dataset.llevo;$('#fLlevo').scrollIntoView({behavior:'smooth',block:'start'});$('#lCant').focus({preventScroll:true})}
   else if(b.dataset.rec){const m=S.stock.movs.find(x=>x.id===b.dataset.rec),it=m&&S.stock.items.find(i=>i.id===m.item);if(m&&it){m.estado='recibido';it.cant+=m.cant;m.quien=m.quien.replace(' (por entregar)','');save();render();toast(`Recibido: ${it.nombre} subió a ${qty(it.cant,it.u)}.`)}}
   else if(b.dataset.ver){const m=S.fondo.movs.find(x=>x.id===b.dataset.ver);if(m){m.estado='verificado';save();render();toast('Comprobante verificado. Ya cuenta en el saldo.')}}
@@ -477,6 +533,11 @@ document.addEventListener('submit',e=>{
   else if(f.id==='fMov'){const it=S.stock.items.find(i=>i.id===val('mItem')),n=parseFloat(val('mCant').replace(',','.'));if(!it||!(n>0))return;const tipo=val('mTipo');
     it.cant=Math.max(0,it.cant+(tipo==='entrada'?n:-n));S.stock.movs.push({id:'k'+Date.now(),f:iso(HOY),item:it.id,tipo,cant:n,quien:val('mDet')||(tipo==='entrada'?'Entrada':'Consumo'),estado:'recibido'});save();render();toast(`${it.nombre}: ahora ${qty(it.cant,it.u)}.`)}
   else if(f.id==='fItem'){S.stock.items.push({id:'s'+Date.now(),nombre:val('iN'),para:val('iP'),u:val('iU'),cant:parseFloat(val('iC').replace(',','.'))||0,diario:parseFloat(val('iD').replace(',','.'))||0});save();render();toast('Alimento agregado al inventario.')}
+  else if(f.id==='fRes'){const esp=[...document.querySelectorAll('input[name=qE]:checked')].map(x=>x.value);if(!esp.length){toast('Marca qué animales rescatas.');return}
+    const z=val('qZ'),ll=punto||ZONAS[z];
+    S.rescatistas.push({id:'q'+Date.now(),nombre:val('qN'),zona:z,lat:ll[0],lng:ll[1],esp,hogar:parseInt(val('qH'))||0,actual:parseInt(val('qA'))||0,necesita:val('qNe')||'—',estado:'por verificar'});
+    S.outbox.push({tel:val('qT').replace(/\D/g,''),nombre:val('qN'),txt:`Hola ${val('qN').split(' ')[0]}, recibimos tu registro como rescatista en ${z}. Te escribimos para verificarte y ya apareces en el mapa.`,t:Date.now()});
+    punto=null;save();render();toast('Registrado en el mapa, por verificar.')}
   else if(f.id==='fSal'){const n=parseFloat(val('sMon').replace(',','.'));if(!(n>0))return;
     S.fondo.movs.push({id:'f'+Date.now(),f:iso(HOY),tipo:'salida',quien:'Fondo',concepto:val('sCon'),destino:val('sDest'),monto:n,estado:'verificado'});save();render();toast('Salida publicada en el libro.')}
   else if(f.id==='fCaso'){S.fondo.casos.unshift({id:'c'+Date.now(),titulo:val('cT'),lugar:val('cL'),especie:val('cE'),desc:val('cD')||'Por evaluar.',meta:parseFloat(val('cM'))||50,estado:'abierto'});save();render();toast('Caso abierto. El equipo lo revisa.')}
