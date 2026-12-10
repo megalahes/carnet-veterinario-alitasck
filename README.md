@@ -16,6 +16,7 @@ Acceso de prueba: `0991234567` o `0987654321`, código `1234`.
 | Alison | WhatsApp | Contesta "¿cuándo es la cita?", "¿qué vacuna le toca?" o "¿cuánto pesa?" con los datos reales y manda recordatorios a las 9:00. |
 | Donaciones | Comunidad | Refugios de perritos, gatitos y aliados, con meta del mes, animales en cuidado y lo que necesitan. El aporte se registra y Alison manda la cuenta verificada o el punto de entrega; solo se suma cuando llega el comprobante. |
 | Fondo solidario | Todos | Fondo 100 % transparente para refugios y animales en situación de calle. Libro público con cada entrada y salida (fecha, nombre público o Anónimo, concepto, destino, monto, estado), saldo, porcentaje ya usado en animales, casos de calle con meta y gasto, y reporte de nuevos casos. El teléfono del donante nunca se publica. |
+| Stock del refugio | Todos | Inventario público de alimentos del refugio zoológico (aves, patos, conejos, tortugas, perros, gatos): cantidad, consumo diario, días que alcanza cada alimento, nivel (bien / bajo / crítico), "lo que más falta", donación de alimento con aviso de Alison y movimientos públicos de entradas y consumo. |
 
 ## Cómo se conecta
 
@@ -29,7 +30,7 @@ Supabase (Postgres + Auth por teléfono + RLS)  ◄── n8n: Alison (WhatsApp,
 Portal del cliente  ─── preguntas / recordatorios ─────┘
 ```
 
-- `supabase/schema.sql`: tablas `duenos`, `mascotas`, `consultas`, `vacunas`, `pesos`, `citas`, `refugios`, `donaciones`, `casos_calle`, `fondo_movimientos` (lectura pública), `fondo_contactos` (privado), más las vistas `proximos`, `refugios_publicos` y `fondo_saldo` y las políticas RLS (cada dueño ve solo las mascotas de su número; el público ve solo refugios verificados).
+- `supabase/schema.sql`: tablas `duenos`, `mascotas`, `consultas`, `vacunas`, `pesos`, `citas`, `refugios`, `donaciones`, `casos_calle`, `fondo_movimientos` (lectura pública), `fondo_contactos` (privado), `stock_items` y `stock_movimientos` (públicos, con trigger que actualiza la cantidad al recibir), más las vistas `proximos`, `refugios_publicos`, `fondo_saldo` y `stock_publico` y las políticas RLS (cada dueño ve solo las mascotas de su número; el público ve solo refugios verificados).
 - Alison corre en n8n con la service role key: lee `proximos` para responder y para el cron de recordatorios, y escribe consultas desde el grupo del equipo.
 
 ## Estado

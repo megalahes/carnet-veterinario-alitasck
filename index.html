@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carnet veterinario AlitasCk</title>
-<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle. Estilo de carnet de vacunación en verde azulado, durazno y coral.">
+<meta name="claude:search" content="Prototipo de portal veterinario: el dueño entra con su teléfono y ve la próxima consulta, la próxima vacuna, el peso y el historial de su mascota como un carnet digital. El médico registra consultas, vacunas y pesos, un panel simula el asistente de WhatsApp que responde y envía recordatorios, una sección de donaciones reúne refugios de perros, gatos y aliados, y un fondo solidario muestra en un libro público cada entrada y salida, el saldo y los casos de animales en la calle, y un inventario público de alimentos del refugio muestra para cuántos días alcanza cada uno. Estilo de carnet de vacunación en verde azulado, durazno y coral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -94,6 +94,9 @@ input,select,textarea{font:16px "Nunito Sans",sans-serif;padding:10px 12px;borde
 .ledger{width:100%;border-collapse:collapse;font-size:15px}.ledger th{text-align:left;color:var(--mute);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}.ledger td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .num{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.num.entrada{color:var(--ok)}.num.salida{color:var(--coral)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+.stock li{grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto;align-items:center}
+.sbar{display:grid;gap:4px;font-size:14px}
+@media(max-width:600px){.stock li{grid-template-columns:minmax(0,1fr) auto}.stock .sbar{grid-column:1/-1;grid-row:2}}
 details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px;display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -105,7 +108,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px
 <header class="band"><div class="wrap">
 <h1>Carnet digital AlitasCk</h1>
 <p>El dueño ve la próxima consulta, la próxima vacuna, el peso y todo lo que registra el médico. Alison lo responde y lo recuerda por WhatsApp.</p>
-<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a></nav>
+<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a></nav>
 </div></header>
 <main class="band"><div class="wrap" id="view"></div>
 <p class="wrap sample">Prototipo con mascotas, dueños y refugios de ejemplo; los cambios se guardan solo en este navegador. Acceso de prueba: 0991234567 o 0987654321, código 1234.</p></main>
@@ -191,6 +194,30 @@ if(!S.fondo)S.fondo={
     {id:'f8',f:addD(-1),tipo:'entrada',quien:'Carla V.',concepto:'Donación para los gatitos',destino:'c2',monto:15,estado:'por verificar'}
   ]};
 let libro='todo';
+if(!S.stock)S.stock={
+  refugio:'Refugio zoológico AlitasCk',
+  animales:[['Aves (ninfas, periquitos, loros)',64],['Patos y gallinas',22],['Conejos',9],['Tortugas',6],['Perros',7],['Gatos',5]],
+  items:[
+    {id:'s1',nombre:'Semillas mixtas para aves',para:'Aves',u:'kg',cant:14,diario:1.6},
+    {id:'s2',nombre:'Maíz y choclo',para:'Aves, patos y gallinas',u:'kg',cant:30,diario:2.5},
+    {id:'s3',nombre:'Papilla para pichones',para:'Pichones',u:'kg',cant:0.6,diario:0.15},
+    {id:'s4',nombre:'Balanceado para perro',para:'Perros',u:'kg',cant:18,diario:1.8},
+    {id:'s5',nombre:'Balanceado para gato',para:'Gatos',u:'kg',cant:3,diario:0.35},
+    {id:'s6',nombre:'Pellet y heno para conejo',para:'Conejos',u:'kg',cant:11,diario:0.9},
+    {id:'s7',nombre:'Frutas y verduras',para:'Aves, conejos y tortugas',u:'kg',cant:4,diario:2},
+    {id:'s8',nombre:'Alimento para tortuga',para:'Tortugas',u:'kg',cant:1.2,diario:0.05},
+    {id:'s9',nombre:'Vitaminas y calcio',para:'Aves y tortugas',u:'frascos',cant:2,diario:0.05}
+  ],
+  movs:[
+    {id:'k1',f:addD(-6),item:'s2',tipo:'entrada',cant:25,quien:'Donación de Luis R.',estado:'recibido'},
+    {id:'k2',f:addD(-4),item:'s4',tipo:'entrada',cant:15,quien:'Comprado con el fondo',estado:'recibido'},
+    {id:'k3',f:addD(-2),item:'s1',tipo:'salida',cant:3.2,quien:'Consumo de 2 días',estado:'recibido'},
+    {id:'k4',f:addD(-1),item:'s7',tipo:'entrada',cant:6,quien:'Mercado de Montecristi',estado:'recibido'},
+    {id:'k5',f:addD(0),item:'s3',tipo:'entrada',cant:1,quien:'Ana P. (por entregar)',estado:'por recibir'}
+  ]};
+const diasStock=i=>i.diario?i.cant/i.diario:99;
+const nivel=d=>d<3?['crítico','due']:d<7?['bajo','']:['bien','ok'];
+const qty=(n,u)=>`${(Math.round(n*10)/10).toLocaleString('es-EC')} ${u}`;
 let filtro='todos';
 let sesion=null,selPet=null,alisonTel='0991234567',chats={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -360,11 +387,33 @@ function vFondo(){
   <details class="panel"><summary>Reportar un animal en la calle</summary><form id="fCaso"><label>Qué pasa<input id="cT" required placeholder="Ej.: perrito herido"></label><div class="two"><label>Dónde<input id="cL" required></label><label>Especie<select id="cE"><option value="perro">Perro</option><option value="gato">Gato</option><option value="ave">Ave u otro</option></select></label></div><label>Detalle<input id="cD"></label><label>Cuánto se necesita, aproximado $<input id="cM" inputmode="numeric" value="50"></label><button class="main" type="submit">Abrir caso</button></form></details></div>`;
 }
 
+/* ---------- STOCK PÚBLICO ---------- */
+function vStock(){
+  const K=S.stock,its=K.items.slice().sort((a,b)=>diasStock(a)-diasStock(b));
+  const min=its[0],dMin=Math.floor(diasStock(min)),falta=its.filter(i=>diasStock(i)<7);
+  const tot=K.animales.reduce((a,x)=>a+x[1],0);
+  const opts=K.items.map(i=>`<option value="${esc(i.id)}">${esc(i.nombre)} (${esc(i.u)})</option>`).join('');
+  const iNom=id=>K.items.find(i=>i.id===id)||{nombre:'—',u:''};
+  return `<h2>Stock de alimentos de ${esc(K.refugio)}</h2><p class="mute" style="margin:6px 0 18px;max-width:72ch">Inventario público: cualquiera ve cuánta comida hay, para cuántos días alcanza y qué falta. ${tot} animales en cuidado: ${K.animales.map(a=>`${esc(a[0])} ${a[1]}`).join(' · ')}.</p>
+  <div class="grid"><div class="panel soft"><small class="mute" style="font-weight:800">Comida asegurada para todos</small><div class="big" style="color:${dMin<3?'var(--coral)':'var(--teal)'}">${dMin} ${dMin===1?'día':'días'}</div>
+  <p style="margin:0">Lo primero que se acaba: <b>${esc(min.nombre)}</b> (${qty(min.cant,min.u)}, se usan ${qty(min.diario,min.u)} al día).</p>
+  <h3 style="margin:16px 0 8px">Lo que más falta</h3><div class="row" style="gap:6px">${falta.map(i=>`<button class="chip" data-llevo="${esc(i.id)}">${esc(i.nombre)}</button>`).join('')||'<span class="tag ok">Todo cubierto para una semana</span>'}</div></div>
+  <form class="panel" id="fLlevo"><h3>Quiero donar alimento</h3><label>Alimento<select id="lItem">${opts}</select></label>
+  <div class="two"><label>Cantidad<input id="lCant" inputmode="decimal" required placeholder="Ej.: 5"></label><label>Tu nombre público<input id="lNom" placeholder="Anónimo"></label></div>
+  <label>Tu WhatsApp (no se publica)<input id="lTel" inputmode="tel" required></label>
+  <button class="main" type="submit">Avisar a Alison</button><p class="mute" style="margin:0">Alison te da la dirección de entrega. Sube al stock cuando el equipo lo recibe.</p></form></div>
+  <div class="panel" style="margin-top:20px"><h3 style="margin-bottom:6px">Inventario</h3><p class="mute" style="margin:0 0 10px">La barra muestra los días que alcanza, hasta 30.</p>
+  <ul class="list stock">${its.map(i=>{const d=diasStock(i),[nv,c]=nivel(d);return `<li><span><b>${esc(i.nombre)}</b><br><span class="mute">${esc(i.para)} · ${qty(i.diario,i.u)}/día</span></span><span class="sbar"><span class="bar"><i style="width:${Math.min(100,d/30*100)}%;background:${c==='due'?'var(--coral)':c==='ok'?'var(--teal)':'#e0a128'}"></i></span><span class="mute">${qty(i.cant,i.u)} · alcanza ${d>=99?'—':Math.floor(d)+' días'}</span></span><span class="tag ${c}">${nv}</span></li>`}).join('')}</ul></div>
+  <div class="panel" style="margin-top:20px"><h3 style="margin-bottom:10px">Movimientos del stock</h3><div class="scroll"><table class="stack ledger"><thead><tr><th>Fecha</th><th>Alimento</th><th>Detalle</th><th>Cantidad</th><th>Estado</th></tr></thead><tbody>${K.movs.slice().sort((a,b)=>a.f<b.f?1:-1).map(m=>{const it=iNom(m.item);return `<tr><td class="date">${fmtL(m.f)}</td><td>${esc(it.nombre)}</td><td>${esc(m.quien)}</td><td class="num ${m.tipo}">${m.tipo==='entrada'?'+':'−'}${qty(m.cant,it.u)}</td><td>${m.estado==='recibido'?'<span class="tag ok">recibido</span>':`<button class="chip" data-rec="${esc(m.id)}" style="min-height:36px;padding:4px 10px;font-size:13px">Marcar recibido (equipo)</button>`}</td></tr>`}).join('')}</tbody></table></div></div>
+  <div class="grid" style="margin-top:20px"><details class="panel"><summary>Registrar entrada o consumo (equipo)</summary><form id="fMov"><div class="two"><label>Alimento<select id="mItem">${opts}</select></label><label>Movimiento<select id="mTipo"><option value="salida">Consumo / salida</option><option value="entrada">Entrada (compra o donación)</option></select></label></div><div class="two"><label>Cantidad<input id="mCant" inputmode="decimal" required></label><label>Detalle<input id="mDet" placeholder="Ej.: consumo del día"></label></div><button class="main" type="submit">Publicar movimiento</button></form></details>
+  <details class="panel"><summary>Agregar un alimento al inventario (equipo)</summary><form id="fItem"><label>Nombre<input id="iN" required></label><div class="two"><label>Para qué animales<input id="iP" required></label><label>Unidad<select id="iU"><option>kg</option><option>unidades</option><option>frascos</option><option>litros</option></select></label></div><div class="two"><label>Cantidad actual<input id="iC" inputmode="decimal" required></label><label>Consumo por día<input id="iD" inputmode="decimal" required></label></div><button class="main" type="submit">Agregar</button></form></details></div>`;
+}
+
 /* ---------- RUTA Y EVENTOS ---------- */
 function render(){
-  const r=['cliente','medico','alison','donar','fondo'].includes(location.hash.slice(1))?location.hash.slice(1):'cliente';
+  const r=['cliente','medico','alison','donar','fondo','stock'].includes(location.hash.slice(1))?location.hash.slice(1):'cliente';
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#view').innerHTML=r==='cliente'?vCliente():r==='medico'?vMedico():r==='donar'?vDonar():r==='fondo'?vFondo():vAlison();
+  $('#view').innerHTML=r==='cliente'?vCliente():r==='medico'?vMedico():r==='donar'?vDonar():r==='fondo'?vFondo():r==='stock'?vStock():vAlison();
   if(ro)ro.disconnect();const s=$('#peso');if(s){ro=new ResizeObserver(drawPeso);ro.observe(s)}
   const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight;
   const ap=$('#aPet');if(ap){const upd=()=>{const p=S.mascotas.find(x=>x.id===ap.value);$('#aKgL').textContent=esAve(p)?'Peso (g)':'Peso (kg)'};ap.onchange=upd;upd()}
@@ -380,6 +429,8 @@ document.addEventListener('click',e=>{
   else if(b.dataset.q){preguntar(b.dataset.q)}
   else if(b.dataset.fil){filtro=b.dataset.fil;render()}
   else if(b.dataset.lib){libro=b.dataset.lib;render()}
+  else if(b.dataset.llevo){$('#lItem').value=b.dataset.llevo;$('#fLlevo').scrollIntoView({behavior:'smooth',block:'start'});$('#lCant').focus({preventScroll:true})}
+  else if(b.dataset.rec){const m=S.stock.movs.find(x=>x.id===b.dataset.rec),it=m&&S.stock.items.find(i=>i.id===m.item);if(m&&it){m.estado='recibido';it.cant+=m.cant;m.quien=m.quien.replace(' (por entregar)','');save();render();toast(`Recibido: ${it.nombre} subió a ${qty(it.cant,it.u)}.`)}}
   else if(b.dataset.ver){const m=S.fondo.movs.find(x=>x.id===b.dataset.ver);if(m){m.estado='verificado';save();render();toast('Comprobante verificado. Ya cuenta en el saldo.')}}
   else if(b.dataset.caso){$('#fDest').value=b.dataset.caso;$('#fFon').scrollIntoView({behavior:'smooth',block:'start'});$('#fMonto').focus({preventScroll:true})}
   else if(b.dataset.don){$('#dRef').value=b.dataset.don;$('#fDon').scrollIntoView({behavior:'smooth',block:'start'});$('#dMonto').focus({preventScroll:true})}
@@ -418,6 +469,14 @@ document.addEventListener('submit',e=>{
     S.fondo.movs.push({id:'f'+Date.now(),f:iso(HOY),tipo:'entrada',quien:nom,concepto:d==='general'?'Donación al fondo general':'Donación para '+destNom(d),destino:d,monto:n,estado:'por verificar'});
     S.outbox.push({tel,nombre:nom,txt:`Gracias por apoyar el fondo con ${money(n)}. Te paso la cuenta del fondo; mándame el comprobante y tu donación aparece verificada en el libro público.`,t:Date.now()});
     save();render();toast('Donación anotada en el libro público. Alison te escribe por WhatsApp.')}
+  else if(f.id==='fLlevo'){const it=S.stock.items.find(i=>i.id===val('lItem')),n=parseFloat(val('lCant').replace(',','.'));if(!it||!(n>0)){toast('Escribe la cantidad.');return}
+    const nom=val('lNom')||'Anónimo';
+    S.stock.movs.push({id:'k'+Date.now(),f:iso(HOY),item:it.id,tipo:'entrada',cant:n,quien:`${nom} (por entregar)`,estado:'por recibir'});
+    S.outbox.push({tel:val('lTel').replace(/\D/g,''),nombre:nom,txt:`Gracias por los ${qty(n,it.u)} de ${it.nombre.toLowerCase()}. Puedes dejarlo en AlitasCk, Los Bajos de Montecristi. ¿Qué día pasas?`,t:Date.now()});
+    save();render();toast('Anotado en el stock público. Alison te escribe con la dirección.')}
+  else if(f.id==='fMov'){const it=S.stock.items.find(i=>i.id===val('mItem')),n=parseFloat(val('mCant').replace(',','.'));if(!it||!(n>0))return;const tipo=val('mTipo');
+    it.cant=Math.max(0,it.cant+(tipo==='entrada'?n:-n));S.stock.movs.push({id:'k'+Date.now(),f:iso(HOY),item:it.id,tipo,cant:n,quien:val('mDet')||(tipo==='entrada'?'Entrada':'Consumo'),estado:'recibido'});save();render();toast(`${it.nombre}: ahora ${qty(it.cant,it.u)}.`)}
+  else if(f.id==='fItem'){S.stock.items.push({id:'s'+Date.now(),nombre:val('iN'),para:val('iP'),u:val('iU'),cant:parseFloat(val('iC').replace(',','.'))||0,diario:parseFloat(val('iD').replace(',','.'))||0});save();render();toast('Alimento agregado al inventario.')}
   else if(f.id==='fSal'){const n=parseFloat(val('sMon').replace(',','.'));if(!(n>0))return;
     S.fondo.movs.push({id:'f'+Date.now(),f:iso(HOY),tipo:'salida',quien:'Fondo',concepto:val('sCon'),destino:val('sDest'),monto:n,estado:'verificado'});save();render();toast('Salida publicada en el libro.')}
   else if(f.id==='fCaso'){S.fondo.casos.unshift({id:'c'+Date.now(),titulo:val('cT'),lugar:val('cL'),especie:val('cE'),desc:val('cD')||'Por evaluar.',meta:parseFloat(val('cM'))||50,estado:'abierto'});save();render();toast('Caso abierto. El equipo lo revisa.')}
