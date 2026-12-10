@@ -105,6 +105,13 @@ input,select,textarea{font:16px "Nunito Sans",sans-serif;padding:10px 12px;borde
 .dot{width:14px;height:14px;border-radius:50%;margin-top:6px}
 .leaflet-popup-content{font:14px/1.4 "Nunito Sans",sans-serif;color:#15211f}
 @media(max-width:760px){.mapgrid{grid-template-columns:minmax(0,1fr)}.reslist{max-height:none}}
+.qrbtn{color:#fff;border-color:#9fdcdf;margin-left:auto;align-self:center}
+.qrov{position:fixed;inset:0;background:rgba(8,20,21,.82);display:grid;place-items:center;z-index:2000;padding:16px}
+.qrov[hidden]{display:none}
+.qrbox{background:#fff;color:#15211f;border-radius:24px;padding:28px;text-align:center;max-width:min(92vw,520px)}
+.qrbox .mute{color:#5a6b69}
+#qrcode{display:grid;place-items:center;padding:14px;background:#fff}
+#qrcode img,#qrcode canvas{width:min(70vw,380px)!important;height:auto!important}
 details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px;display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -116,11 +123,13 @@ details summary{cursor:pointer;font-weight:800;color:var(--teal);min-height:44px
 <header class="band"><div class="wrap">
 <h1>Carnet digital AlitasCk</h1>
 <p>El dueño ve la próxima consulta, la próxima vacuna, el peso y todo lo que registra el médico. Alison lo responde y lo recuerda por WhatsApp.</p>
-<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a><a href="#mapa">Mapa de rescatistas</a></nav>
+<nav id="tabs"><a href="#cliente">Cliente</a><a href="#medico">Médico</a><a href="#alison">Alison (WhatsApp)</a><a href="#donar">Donaciones</a><a href="#fondo">Fondo solidario</a><a href="#stock">Stock del refugio</a><a href="#mapa">Mapa de rescatistas</a><button type="button" id="btnQR" class="qrbtn">QR para compartir</button></nav>
 </div></header>
 <main class="band"><div class="wrap" id="view"></div>
 <p class="wrap sample">Prototipo con mascotas, dueños y refugios de ejemplo; los cambios se guardan solo en este navegador. Acceso de prueba: 0991234567 o 0987654321, código 1234.</p></main>
 <div class="toast" id="toast" role="status"></div>
+<div id="qrov" class="qrov" hidden><div class="qrbox"><h2>Escanea y entra</h2><div id="qrcode"></div><p style="margin:12px 0 4px;font-weight:800;word-break:break-all">megalahes.github.io/carnet-veterinario-alitasck</p><p class="mute" style="margin:0 0 14px">Carnet de mascotas, donaciones, fondo público, stock y mapa de rescatistas</p><button class="main" id="qrClose" type="button">Cerrar</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -203,23 +212,24 @@ if(!S.fondo)S.fondo={
     {id:'f8',f:addD(-1),tipo:'entrada',quien:'Carla V.',concepto:'Donación para los gatitos',destino:'c2',monto:15,estado:'por verificar'}
   ]};
 let libro='todo';
-if(!S.stock)S.stock={
-  refugio:'Refugio zoológico AlitasCk',
-  animales:[['Aves (ninfas, periquitos, loros)',64],['Patos y gallinas',22],['Conejos',9],['Tortugas',6],['Perros',7],['Gatos',5]],
+if(!S.stock||S.stock.refugio==='Refugio zoológico AlitasCk')S.stock={
+  refugio:'Refugio de fauna silvestre AlitasCk',
+  proyecto:'Proyecto a futuro en Manantiales. Así funcionará su stock público.',
+  animales:[['Aves silvestres (loros, pericos, garrapateros)',38],['Aves rapaces (búhos, gavilanes)',4],['Tortugas terrestres',9],['Iguanas',6],['Zarigüeyas y ardillas',5],['Aves marinas (pelícanos, piqueros)',3]],
   items:[
-    {id:'s1',nombre:'Semillas mixtas para aves',para:'Aves',u:'kg',cant:14,diario:1.6},
-    {id:'s2',nombre:'Maíz y choclo',para:'Aves, patos y gallinas',u:'kg',cant:30,diario:2.5},
-    {id:'s3',nombre:'Papilla para pichones',para:'Pichones',u:'kg',cant:0.6,diario:0.15},
-    {id:'s4',nombre:'Balanceado para perro',para:'Perros',u:'kg',cant:18,diario:1.8},
-    {id:'s5',nombre:'Balanceado para gato',para:'Gatos',u:'kg',cant:3,diario:0.35},
-    {id:'s6',nombre:'Pellet y heno para conejo',para:'Conejos',u:'kg',cant:11,diario:0.9},
-    {id:'s7',nombre:'Frutas y verduras',para:'Aves, conejos y tortugas',u:'kg',cant:4,diario:2},
-    {id:'s8',nombre:'Alimento para tortuga',para:'Tortugas',u:'kg',cant:1.2,diario:0.05},
-    {id:'s9',nombre:'Vitaminas y calcio',para:'Aves y tortugas',u:'frascos',cant:2,diario:0.05}
+    {id:'s1',nombre:'Semillas mixtas para aves',para:'Aves silvestres',u:'kg',cant:14,diario:1.6},
+    {id:'s2',nombre:'Maíz y choclo',para:'Aves silvestres',u:'kg',cant:30,diario:2.5},
+    {id:'s3',nombre:'Papilla para pichones',para:'Pichones rescatados',u:'kg',cant:0.6,diario:0.15},
+    {id:'s4',nombre:'Pescado fresco',para:'Aves marinas',u:'kg',cant:6,diario:1.5},
+    {id:'s5',nombre:'Carne y pollitos para rapaces',para:'Búhos y gavilanes',u:'kg',cant:1.2,diario:0.4},
+    {id:'s6',nombre:'Insectos y gusanos',para:'Aves insectívoras y zarigüeyas',u:'kg',cant:2.5,diario:0.2},
+    {id:'s7',nombre:'Frutas y verduras',para:'Aves, iguanas, tortugas y zarigüeyas',u:'kg',cant:4,diario:2},
+    {id:'s8',nombre:'Hojas y flores (iguanas)',para:'Iguanas y tortugas',u:'kg',cant:5,diario:0.6},
+    {id:'s9',nombre:'Vitaminas y calcio',para:'Aves y reptiles',u:'frascos',cant:2,diario:0.05}
   ],
   movs:[
     {id:'k1',f:addD(-6),item:'s2',tipo:'entrada',cant:25,quien:'Donación de Luis R.',estado:'recibido'},
-    {id:'k2',f:addD(-4),item:'s4',tipo:'entrada',cant:15,quien:'Comprado con el fondo',estado:'recibido'},
+    {id:'k2',f:addD(-4),item:'s4',tipo:'entrada',cant:8,quien:'Pescadores de Manta',estado:'recibido'},
     {id:'k3',f:addD(-2),item:'s1',tipo:'salida',cant:3.2,quien:'Consumo de 2 días',estado:'recibido'},
     {id:'k4',f:addD(-1),item:'s7',tipo:'entrada',cant:6,quien:'Mercado de Montecristi',estado:'recibido'},
     {id:'k5',f:addD(0),item:'s3',tipo:'entrada',cant:1,quien:'Ana P. (por entregar)',estado:'por recibir'}
@@ -231,9 +241,10 @@ if(!S.rescatistas)S.rescatistas=[
   {id:'q3',nombre:'Patitas Los Esteros',zona:'Los Esteros',lat:-0.949,lng:-80.703,esp:['perros','gatos'],hogar:2,actual:3,necesita:'Transporte al veterinario',estado:'verificado'},
   {id:'q4',nombre:'Alas de Manta',zona:'Santa Martha',lat:-0.972,lng:-80.718,esp:['aves','fauna'],hogar:10,actual:6,necesita:'Jaulas y semillas',estado:'verificado'},
   {id:'q5',nombre:'Huellas de Jocay',zona:'Jocay',lat:-0.962,lng:-80.713,esp:['perros'],hogar:1,actual:2,necesita:'Antipulgas',estado:'verificado'},
-  {id:'q6',nombre:'Refugio zoológico AlitasCk',zona:'Los Bajos (Montecristi)',lat:-1.028,lng:-80.676,esp:['aves','fauna','perros','gatos'],hogar:15,actual:113,necesita:'Ver stock público',estado:'verificado'},
+  {id:'q6',nombre:'Refugio de fauna silvestre AlitasCk',zona:'Manantiales',lat:null,lng:null,esp:['fauna','aves'],hogar:0,actual:0,necesita:'Terreno, recintos y aliados para construirlo',estado:'proyecto'},
   {id:'q7',nombre:'Amigos del Malecón',zona:'Centro de Manta',lat:-0.948,lng:-80.732,esp:['perros','gatos'],hogar:0,actual:8,necesita:'Comida para el comedor callejero',estado:'por verificar'}
 ];
+{const q6=S.rescatistas.find(r=>r.id==='q6');if(q6&&q6.nombre==='Refugio zoológico AlitasCk')Object.assign(q6,{nombre:'Refugio de fauna silvestre AlitasCk',zona:'Manantiales',lat:null,lng:null,esp:['fauna','aves'],hogar:0,actual:0,necesita:'Terreno, recintos y aliados para construirlo',estado:'proyecto'})}
 const ESP={perros:['Perros','#e8471f'],gatos:['Gatos','#7a4fd0'],aves:['Aves','#e0a128'],fauna:['Fauna silvestre','#1d7a4a']};
 let filEsp='todos',mapa=null,capa=null,punto=null;
 const diasStock=i=>i.diario?i.cant/i.diario:99;
@@ -415,7 +426,7 @@ function vStock(){
   const tot=K.animales.reduce((a,x)=>a+x[1],0);
   const opts=K.items.map(i=>`<option value="${esc(i.id)}">${esc(i.nombre)} (${esc(i.u)})</option>`).join('');
   const iNom=id=>K.items.find(i=>i.id===id)||{nombre:'—',u:''};
-  return `<h2>Stock de alimentos de ${esc(K.refugio)}</h2><p class="mute" style="margin:6px 0 18px;max-width:72ch">Inventario público: cualquiera ve cuánta comida hay, para cuántos días alcanza y qué falta. ${tot} animales en cuidado: ${K.animales.map(a=>`${esc(a[0])} ${a[1]}`).join(' · ')}.</p>
+  return `<h2>Stock de alimentos de ${esc(K.refugio)}</h2>${K.proyecto?`<p style="margin:8px 0 0"><span class="tag" style="background:var(--peach)">${esc(K.proyecto)}</span></p>`:''}<p class="mute" style="margin:6px 0 18px;max-width:72ch">Inventario público: cualquiera ve cuánta comida hay, para cuántos días alcanza y qué falta. ${K.proyecto?`Pensado para unos ${tot} animales silvestres`:`${tot} animales en cuidado`}: ${K.animales.map(a=>`${esc(a[0])} ${a[1]}`).join(' · ')}.</p>
   <div class="grid"><div class="panel soft"><small class="mute" style="font-weight:800">Comida asegurada para todos</small><div class="big" style="color:${dMin<3?'var(--coral)':'var(--teal)'}">${dMin} ${dMin===1?'día':'días'}</div>
   <p style="margin:0">Lo primero que se acaba: <b>${esc(min.nombre)}</b> (${qty(min.cant,min.u)}, se usan ${qty(min.diario,min.u)} al día).</p>
   <h3 style="margin:16px 0 8px">Lo que más falta</h3><div class="row" style="gap:6px">${falta.map(i=>`<button class="chip" data-llevo="${esc(i.id)}">${esc(i.nombre)}</button>`).join('')||'<span class="tag ok">Todo cubierto para una semana</span>'}</div></div>
@@ -437,7 +448,7 @@ function vMapa(){
   return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Rescatistas independientes en Manta</h2><div class="row">${[['todos','Todos'],...Object.entries(ESP).map(([k,v])=>[k,v[0]])].map(([k,v])=>`<button class="chip" data-esp="${k}" aria-pressed="${k===filEsp}">${v}</button>`).join('')}</div></div>
   <p class="mute" style="margin:0 0 16px">${ver.length} rescatistas verificados · ${ver.reduce((a,r)=>a+r.actual,0)} animales rescatados ahora · ${ver.reduce((a,r)=>a+r.hogar,0)} cupos de hogar temporal. Cada punto marca el barrio, nunca la casa; el contacto es por Alison.</p>
   <div class="mapgrid"><div class="panel" style="padding:0;overflow:hidden"><div id="mapa"></div><p id="mapNota" class="mute" style="margin:0;padding:8px 14px;font-size:13px">Toca el mapa para marcar tu barrio al registrarte.</p></div>
-  <ul class="list panel reslist">${R.map(r=>`<li><span class="dot" style="background:${ESP[r.esp[0]][1]}"></span><span><b>${esc(r.nombre)}</b><br><span class="mute">${esc(r.zona)} · ${r.esp.map(e=>ESP[e][0]).join(', ')}</span><br><span class="mute">${r.actual} animales · ${r.hogar} cupos · Necesita: ${esc(r.necesita)}</span></span><span style="display:grid;gap:6px;justify-items:end"><span class="tag ${r.estado==='verificado'?'ok':''}">${esc(r.estado)}</span><button class="chip" data-ver-mapa="${esc(r.id)}" style="min-height:36px;padding:4px 12px;font-size:13px">Ver</button></span></li>`).join('')||'<li>No hay rescatistas en esta categoría.</li>'}</ul></div>
+  <ul class="list panel reslist">${R.map(r=>`<li><span class="dot" style="background:${ESP[r.esp[0]][1]}"></span><span><b>${esc(r.nombre)}</b><br><span class="mute">${esc(r.zona)} · ${r.esp.map(e=>ESP[e][0]).join(', ')}</span><br><span class="mute">${r.actual} animales · ${r.hogar} cupos · Necesita: ${esc(r.necesita)}</span></span><span style="display:grid;gap:6px;justify-items:end"><span class="tag ${r.estado==='verificado'?'ok':''}">${esc(r.estado)}</span>${r.lat!=null?`<button class="chip" data-ver-mapa="${esc(r.id)}" style="min-height:36px;padding:4px 12px;font-size:13px">Ver</button>`:'<span class="mute" style="font-size:13px">ubicación por definir</span>'}</span></li>`).join('')||'<li>No hay rescatistas en esta categoría.</li>'}</ul></div>
   <div class="grid" style="margin-top:20px"><form class="panel" id="fRes"><h3>Soy rescatista: quiero aparecer en el mapa</h3>
   <label>Nombre o nombre de tu grupo<input id="qN" required></label>
   <div class="two"><label>Barrio o zona<select id="qZ">${Object.keys(ZONAS).map(z=>`<option>${esc(z)}</option>`).join('')}</select></label><label>Tu WhatsApp (no se publica)<input id="qT" inputmode="tel" required></label></div>
@@ -454,7 +465,7 @@ function initMapa(){
   const t=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mapa);
   let err=0;t.on('tileerror',()=>{if(!err++)$('#mapNota').textContent='El fondo del mapa no carga en esta vista; ábrelo en la página pública. Los puntos sí se ven.'});
   capa=L.layerGroup().addTo(mapa);
-  resVis().forEach(r=>{const c=ESP[r.esp[0]][1];
+  resVis().filter(r=>r.lat!=null).forEach(r=>{const c=ESP[r.esp[0]][1];
     L.circleMarker([r.lat,r.lng],{radius:Math.min(18,8+r.actual/3),color:'#fff',weight:2,fillColor:c,fillOpacity:r.estado==='verificado'?.9:.45}).addTo(capa)
      .bindPopup(`<b>${esc(r.nombre)}</b><br>${esc(r.zona)}<br>${r.esp.map(e=>ESP[e][0]).join(', ')}<br>${r.actual} animales · ${r.hogar} cupos<br><i>Contacto por Alison: 098 406 3816</i>`)});
   mapa.on('click',e=>{const ll=[+e.latlng.lat.toFixed(3),+e.latlng.lng.toFixed(3)];punto=ll;if(capa._p)capa.removeLayer(capa._p);capa._p=L.circleMarker(ll,{radius:9,color:'#15211f',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(capa).bindPopup('Tu barrio aproximado').openPopup();$('#mapNota').textContent=`Punto marcado (${ll[0]}, ${ll[1]}). Completa el formulario de abajo.`});
@@ -544,6 +555,12 @@ document.addEventListener('submit',e=>{
   else if(f.id==='fRef'){S.refugios.push({id:'r'+Date.now(),nombre:val('rN'),tipo:val('rT'),ciudad:val('rC'),desc:val('rD'),necesita:val('rNec').split(',').map(x=>x.trim()).filter(Boolean),meta:parseInt(val('rM'))||0,recaudado:0,animales:parseInt(val('rA'))||0});save();render();toast('Refugio agregado. El equipo lo verifica antes de publicar cuentas.')}
 });
 window.addEventListener('hashchange',render);
+let qrHecho=false;
+$('#btnQR').addEventListener('click',()=>{const ov=$('#qrov');ov.hidden=false;
+  if(!qrHecho){if(typeof QRCode!=='undefined'){new QRCode($('#qrcode'),{text:'https://megalahes.github.io/carnet-veterinario-alitasck/',width:512,height:512,colorDark:'#0d5c63',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});qrHecho=true}else $('#qrcode').textContent='No se pudo generar el QR; usa el enlace de abajo.'}
+  $('#qrClose').focus()});
+$('#qrClose').addEventListener('click',()=>{$('#qrov').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#qrov').hidden=true});
 render();
 }
 </script>
