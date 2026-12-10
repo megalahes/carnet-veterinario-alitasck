@@ -380,21 +380,21 @@ function vDonar(){
   const tot=S.refugios.reduce((a,r)=>a+r.recaudado,0),ani=S.refugios.reduce((a,r)=>a+r.animales,0);
   const opts=S.refugios.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)} · ${esc(TIPOS[r.tipo])}</option>`).join('');
   return `<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>Ayuda a los refugios</h2><div class="row">${Object.entries(TIPOS).map(([k,v])=>`<button class="chip" data-fil="${k}" aria-pressed="${k===filtro}">${v}</button>`).join('')}</div></div>
-  <p class="mute" style="margin:0 0 18px">$${tot} reunidos este mes · ${S.refugios.length} refugios y aliados · ${ani} animales en cuidado. Cada aporte lo confirma el refugio antes de contarlo.</p>
+  <p class="mute" style="margin:0 0 18px">${money(tot)} reunidos este mes · ${S.refugios.length} refugios y aliados · ${ani} animales en cuidado. Cada aporte lo confirma el refugio antes de contarlo.</p>
   <div class="refs">${R.map(r=>{const pc=r.meta?Math.min(100,Math.round(r.recaudado/r.meta*100)):0;return `<article class="panel ref"><div class="row" style="flex-wrap:nowrap">${icoRef(r.tipo)}<div><h3>${esc(r.nombre)}</h3><span class="mute">${esc(TIPOS[r.tipo])} · ${esc(r.ciudad)}${r.animales?` · ${r.animales} animales`:''}</span></div></div>
-    <p style="margin:10px 0">${esc(r.desc)}</p>${r.meta?`<div class="bar"><i style="width:${pc}%"></i></div><p class="mute" style="margin:4px 0 10px">$${r.recaudado} de $${r.meta} este mes</p>`:''}
+    <p style="margin:10px 0">${esc(r.desc)}</p>${r.meta?`<div class="bar"><i style="width:${pc}%"></i></div><p class="mute" style="margin:4px 0 10px">${money(r.recaudado)} de ${money(r.meta)} este mes</p>`:''}
     <div class="row" style="gap:6px;margin-bottom:12px">${r.necesita.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div><button class="main" data-don="${esc(r.id)}">Donar a ${esc(r.nombre)}</button></article>`}).join('')||'<p>No hay refugios en esta categoría.</p>'}</div>
   <div class="grid" style="margin-top:20px"><form class="panel" id="fDon"><h2>Registrar mi donación</h2>
   <label>Refugio<select id="dRef">${opts}</select></label>
   <div class="two"><label>Tipo de ayuda<select id="dTipo"><option value="dinero">Dinero (transferencia)</option><option value="insumos">Comida o insumos</option></select></label><label>Monto en $ o qué llevas<input id="dMonto" required placeholder="Ej.: 10 o 1 saco de comida"></label></div>
   <div class="two"><label>Tu nombre<input id="dNom" required></label><label>Tu WhatsApp<input id="dTel" inputmode="tel" required></label></div>
   <button class="main" type="submit">Donar con Alison</button><p class="mute" style="margin:0">Alison te escribe con la cuenta verificada del refugio o el punto de entrega. El aporte se suma cuando llega el comprobante.</p></form>
-  <div class="stamps"><div class="panel soft"><h3>Últimas donaciones</h3><ul class="list">${S.donaciones.slice().reverse().slice(0,6).map(d=>{const r=S.refugios.find(x=>x.id===d.ref);return `<li><span class="date">${new Date(d.t).toLocaleDateString('es-EC',{day:'numeric',month:'short'})}</span><span>${esc(d.quien)} → ${esc(r?.nombre)}<br><span class="mute">${d.tipo==='dinero'?'$'+esc(d.monto):esc(d.detalle)}</span></span><span class="tag ${d.estado==='por confirmar'?'':'ok'}">${esc(d.estado)}</span></li>`}).join('')}</ul></div>
+  <div class="stamps"><div class="panel soft"><h3>Últimas donaciones</h3><ul class="list">${S.donaciones.slice().reverse().slice(0,6).map(d=>{const r=S.refugios.find(x=>x.id===d.ref);return `<li><span class="date">${new Date(d.t).toLocaleDateString('es-EC',{day:'numeric',month:'short'})}</span><span>${esc(d.quien)} → ${esc(r?.nombre)}<br><span class="mute">${d.tipo==='dinero'?money(d.monto):esc(d.detalle)}</span></span><span class="tag ${d.estado==='por confirmar'?'':'ok'}">${esc(d.estado)}</span></li>`}).join('')}</ul></div>
   <details class="panel"><summary>Registra tu refugio o negocio aliado</summary><form id="fRef"><label>Nombre<input id="rN" required></label><div class="two"><label>Tipo<select id="rT"><option value="perros">Perritos</option><option value="gatos">Gatitos</option><option value="aliados">Aliado</option></select></label><label>Ciudad<input id="rC" required></label></div><label>Qué hacen<input id="rD" required></label><label>Qué necesitan (separado por comas)<input id="rNec"></label><div class="two"><label>Meta mensual $<input id="rM" inputmode="numeric"></label><label>Animales en cuidado<input id="rA" inputmode="numeric"></label></div><button class="main" type="submit">Enviar para revisión</button></form></details></div></div>`;
 }
 
 /* ---------- FONDO SOLIDARIO ---------- */
-const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+const money=n=>'$'+(+n||0).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 const destNom=d=>d==='general'?'Fondo general':(S.fondo.casos.find(c=>c.id===d)?.titulo||S.refugios.find(r=>r.id===d)?.nombre||d);
 const okMovs=()=>S.fondo.movs.filter(m=>m.estado==='verificado');
 const recibidoCaso=id=>okMovs().filter(m=>m.destino===id&&m.tipo==='entrada').reduce((a,m)=>a+m.monto,0);
@@ -531,7 +531,7 @@ document.addEventListener('submit',e=>{
     if(tipo==='dinero'&&!(num>0)){toast('Escribe el monto en dólares.');return}
     const nom=val('dNom'),tel=val('dTel').replace(/\D/g,'');
     S.donaciones.push({id:'d'+Date.now(),ref:r.id,quien:nom,tipo,monto:tipo==='dinero'?num:0,detalle:tipo==='dinero'?'':m,estado:'por confirmar',t:Date.now()});
-    const txt=tipo==='dinero'?`Gracias ${nom.split(' ')[0]}. Te paso la cuenta verificada de ${r.nombre} para tus $${num}. Cuando transfieras, mándame el comprobante.`:`Gracias ${nom.split(' ')[0]}. Puedes dejar "${m}" para ${r.nombre} en AlitasCk, Los Bajos de Montecristi. ¿Qué día pasas?`;
+    const txt=tipo==='dinero'?`Gracias ${nom.split(' ')[0]}. Te paso la cuenta verificada de ${r.nombre} para tus ${money(num)}. Cuando transfieras, mándame el comprobante.`:`Gracias ${nom.split(' ')[0]}. Puedes dejar "${m}" para ${r.nombre} en AlitasCk, Los Bajos de Montecristi. ¿Qué día pasas?`;
     S.outbox.push({tel,nombre:nom,txt,t:Date.now()});subir('donacion',S.donaciones[S.donaciones.length-1]);save();render();toast(`Alison le escribió a ${nom} por WhatsApp.`)}
   else if(f.id==='fFon'){const n=parseFloat(val('fMonto').replace(',','.'));if(!(n>0)){toast('Escribe el monto en dólares.');return}
     const nom=$('#fAnon').checked||!val('fNom')?'Anónimo':val('fNom'),tel=val('fTel').replace(/\D/g,''),d=val('fDest');
